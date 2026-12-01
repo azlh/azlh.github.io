@@ -183,11 +183,22 @@
                                             </ul>
                                         </div>
                                         <div class="col-md-6">
-                                            <ul class="list-style-one">
-                                                <li><strong>邮箱:</strong>  lhcarl@live.com</li>
-                                                <li><strong>微信:</strong>  azlhwe</li>
-                                            </ul>
-                                        </div>
+    <ul class="list-style-one">
+        <!-- 邮箱：对话按钮，点击调起邮件客户端 -->
+        <li>
+            <strong>邮箱:</strong> lhcarl@live.com
+            <a class="mini-btn" href="mailto:lhcarl@live.com?subject=来自个人网站的留言">对话</a>
+        </li>
+        <!-- 微信：扫码按钮，点击/悬停弹出二维码，移出隐藏 -->
+        <li class="qr-item">
+            <strong>微信:</strong> azlhwe
+            <button type="button" class="mini-btn qr-btn">扫码</button>
+            <div class="qr-pop">
+                <img src="images/resource/QR.png" alt="微信二维码">
+            </div>
+        </li>
+    </ul>
+</div>
                                     </div>
                                 </div>                                    
                                 <h4 class="title">浅学</h4>
@@ -554,7 +565,7 @@
                     <!-- 邮箱 + 对话按钮（点击调起邮件客户端） -->
                     <li>
                         <span class="icon flaticon-note-1"></span>邮箱:<br>lhcarl@live.com
-                        <a class="mini-btn" href="mailto:lhcarl@live.com?subject=来自个人网站的留言">对话</a>
+                        <a class="mini-btn" href="mailto:lhcarl@live.com?subject=来自个人网站的访客">对话</a>
                     </li>
                 </ul>
             </div>
@@ -633,8 +644,9 @@
 /* 小按钮 */
 .mini-btn{
     display:inline-block; margin-left:8px; padding:2px 10px;
-    border:1px solid currentColor; border-radius:4px;
+    border:1px solid #777; border-radius:4px;
     font-size:12px; text-decoration:none; cursor:pointer; background:transparent;
+    color:#444; /* 同时固定文字颜色 */
 }
 .mini-btn:hover{opacity:.75;}
 
