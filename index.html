@@ -110,11 +110,11 @@
                             <a href="/index.html" class="theme-btn btn-style-one">主页</a>
                         </div>
                         <ul class="social-icon-two">
-                            <li><a href="https://x.com/zuocarl/"><span class="fa fa-twitter"></span></a></li>
-							<li><a href="https://github.com/azlh/"><span class="fa fa-github"></span></a></li>
-                            <li><a href="https://instagram.com/lhcarlz"><span class="fa fa-instagram"></span></a></li>
-                            <li><a href="http://weibo.com/zuocarl"><span class="fa fa-weibo"></span></a></li>
-                        </ul>
+    <li><a href="https://x.com/zuocarl/" target="_blank" rel="noopener"><span class="fab fa-x-twitter"></span></a></li>
+    <li><a href="https://github.com/azlh/" target="_blank" rel="noopener"><span class="fab fa-github"></span></a></li>
+    <li><a href="https://instagram.com/lhcarlz" target="_blank" rel="noopener"><span class="fab fa-instagram"></span></a></li>
+    <li><a href="http://weibo.com/zuocarl" target="_blank" rel="noopener"><span class="fab fa-weibo"></span></a></li>
+</ul>
                     </div>
                     <div class="card-inner-box">
                         <header class="header wow fadeInLeft" data-wow-duration="1.5s">
@@ -158,11 +158,11 @@
                                     <a href="javascript:void(0);" class="theme-btn btn-style-two" onclick="AddFavorite('AZLH','http://azlh.github.io')">收藏</a>
                                 </div>
                                 <ul class="social-icon-two">
-                            <li><a href="https://x.com/zuocarl/"><span class="fa fa-twitter"></span></a></li>
-							<li><a href="https://github.com/azlh/"><span class="fa fa-github"></span></a></li>
-                            <li><a href="https://instagram.com/lhcarlz"><span class="fa fa-instagram"></span></a></li>
-                            <li><a href="http://weibo.com/zuocarl"><span class="fa fa-weibo"></span></a></li>
-                        </ul>
+    <li><a href="https://x.com/zuocarl/" target="_blank" rel="noopener"><span class="fab fa-x-twitter"></span></a></li>
+    <li><a href="https://github.com/azlh/" target="_blank" rel="noopener"><span class="fab fa-github"></span></a></li>
+    <li><a href="https://instagram.com/lhcarlz" target="_blank" rel="noopener"><span class="fab fa-instagram"></span></a></li>
+    <li><a href="http://weibo.com/zuocarl" target="_blank" rel="noopener"><span class="fab fa-weibo"></span></a></li>
+</ul>
                             </div>
                             
                         </div>
@@ -658,9 +658,29 @@ a.mini-btn:link,a.mini-btn:visited{color:#444;}
 .qr-pop img{ width:160px; height:160px; display:block; }
 .qr-item:hover .qr-pop{ display:block; }
 
-/* 修复联系卡片标题被导航遮挡，核心新增 */
-.card-contact .card-inner{
-    padding-top: 40px !important;
+/* 统一拉高所有右侧卡片 */
+.card-item {
+    min-height: 860px;
+    height: auto;
+}
+
+.card-inner {
+    min-height: 820px;
+    height: auto;
+    padding-top: 50px !important;
+    padding-bottom: 40px;
+    overflow: visible;
+}
+
+/* 标题统一增加顶部空间 */
+.card-item .title {
+    margin-top: 16px !important;
+    margin-bottom: 18px;
+}
+
+/* 锚点跳转时避免被右侧导航遮挡 */
+.card-item {
+    scroll-margin-top: 30px;
 }
 
 </style>
