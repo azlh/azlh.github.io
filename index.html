@@ -658,29 +658,15 @@ a.mini-btn:link,a.mini-btn:visited{color:#444;}
 .qr-pop img{ width:160px; height:160px; display:block; }
 .qr-item:hover .qr-pop{ display:block; }
 
-/* 统一拉高所有右侧卡片 */
-.card-item {
-    min-height: 860px;
-    height: auto;
+/* 锚点跳转偏移，解决点击导航跳转时标题被顶栏遮挡（推荐值 32px，不多） */
+#home, #about, #resume, #services, #work, #blog, #contact {
+    scroll-margin-top: 32px;
 }
 
-.card-inner {
-    min-height: 820px;
-    height: auto;
-    padding-top: 50px !important;
-    padding-bottom: 40px;
-    overflow: visible;
-}
-
-/* 标题统一增加顶部空间 */
+/* 仅给卡片内标题增加少量上边距，视觉留白，不破坏滚动 */
 .card-item .title {
-    margin-top: 16px !important;
+    margin-top: 12px !important;
     margin-bottom: 18px;
-}
-
-/* 锚点跳转时避免被右侧导航遮挡 */
-.card-item {
-    scroll-margin-top: 30px;
 }
 
 </style>
