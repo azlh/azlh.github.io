@@ -11,6 +11,7 @@
 <!--Favicon-->
 <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
 <link rel="icon" href="images/favicon.png" type="image/x-icon">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <!-- Responsive -->
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
@@ -576,30 +577,28 @@
         <!-- Contact Form -->
         <div class="contact-form">
             <form method="post" action="https://api.web3forms.com/submit" id="contact-form">
-                <!-- Web3Forms 必需 -->
-                <input type="hidden" name="access_key" value="1669b056-3a7f-4afe-906b-5ce7c2c205dc">
-                <input type="hidden" name="subject" value="个人网站新留言">
-                <!-- 蜜罐：机器人会填，真人看不到，用于自动拦垃圾 -->
-                <input type="checkbox" name="botcheck" style="display:none">
+    <input type="hidden" name="access_key" value="1669b056-3a7f-4afe-906b-5ce7c2c205dc">
+    <input type="hidden" name="subject" value="个人网站新留言">
+    <input type="checkbox" name="botcheck" style="display:none">
 
-                <div class="row clearfix">
-                    <div class="col-md-6 form-group">
-                        <input type="text" name="username" placeholder="尊姓大名">
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <input type="Email" name="contact_way" placeholder="联系邮箱" required>
-                    </div>
-                    <div class="col-lg-12 col-md-12 form-group">
-                        <textarea name="message" placeholder="留诗一首" required></textarea>
-                    </div>
-                    <div class="col-lg-12 col-md-12 form-group">
-                        <button class="theme-btn btn-style-two" type="submit" name="submit-form" id="submitBtn">辍笔</button>
-                    </div>
-                    <div class="col-lg-12 col-md-12 form-group">
-                        <div id="form-result" role="status"></div>
-                    </div>
-                </div>
-            </form>
+    <div class="row clearfix">
+        <div class="col-md-6 form-group">
+            <input type="text" name="username" placeholder="尊姓大名" required>
+        </div>
+        <div class="col-md-6 form-group">
+            <input type="email" name="email" placeholder="联系邮箱" required>
+        </div>
+        <div class="col-lg-12 col-md-12 form-group">
+            <textarea name="message" placeholder="留诗一首" required></textarea>
+        </div>
+        <div class="col-lg-12 col-md-12 form-group">
+            <button class="theme-btn btn-style-two" type="submit" name="submit-form" id="submitBtn">辍笔</button>
+        </div>
+        <div class="col-lg-12 col-md-12 form-group">
+            <div id="form-result" role="status"></div>
+        </div>
+    </div>
+</form>
         </div>
         <!--End Contact Form -->
     </div>
@@ -636,10 +635,6 @@
 <script src="js/particle-alone.js"></script>
 <script src="js/script.js"></script>
 
-<!--Google Map APi Key-->
-<script src="http://ditu.google.cn/maps/api/js?key=AIzaSyATY4Rxc8jNvDpsK8ZetC7JyN4PFVYGCGM"></script>
-<script src="js/gmaps.js"></script>
-<script src="js/map-script.js"></script>
 <!--End Google Map APi-->
 <style>
 /* 小按钮 */
@@ -647,49 +642,57 @@
     display:inline-block; margin-left:8px; padding:2px 10px;
     border:1px solid #777; border-radius:4px;
     font-size:12px; text-decoration:none; cursor:pointer; background:transparent;
-    color:#444; /* 同时固定文字颜色 */
+    color:#444;
 }
 .mini-btn:hover{opacity:.75;}
+a.mini-btn:link,a.mini-btn:visited{color:#444;}
 
 /* 微信二维码弹层 */
 .qr-item{ position:relative; }
 .qr-pop{
-    display:none; position:absolute; z-index:999;
+    display:none; position:absolute; z-index:9999;
     left:0; top:100%; margin-top:8px;
     padding:8px; background:#fff; border:1px solid #eee; border-radius:6px;
     box-shadow:0 4px 16px rgba(0,0,0,.18);
 }
 .qr-pop img{ width:160px; height:160px; display:block; }
-/* 鼠标悬停自动显示，移出自动隐去 */
 .qr-item:hover .qr-pop{ display:block; }
+
+/* 修复联系卡片标题被导航遮挡，核心新增 */
+.card-contact .card-inner{
+    padding-top: 40px !important;
+}
+
 </style>
 
 <script>
 (function(){
-    // ---------- 微信二维码：点击切换（悬停已由 CSS 处理，移出自动隐藏） ----------
-    var qrBtn = document.getElementById('qrBtn');
-    var qrPop = document.getElementById('qrPop');
-    if(qrBtn && qrPop){
-        qrBtn.addEventListener('click', function(e){
-            e.stopPropagation();
-            qrPop.style.display = (qrPop.style.display === 'block') ? 'none' : 'block';
-        });
-        // 点击弹层外部关闭
-        document.addEventListener('click', function(e){
-            if(!qrPop.contains(e.target)) qrPop.style.display = 'none';
-        });
-    }
+    // ---------- 【通用版二维码】支持页面所有 .qr-item，about 和 contact两处扫码都生效 ----------
+    document.querySelectorAll('.qr-item').forEach(function(item){
+        var btn  = item.querySelector('.qr-btn');
+        var pop  = item.querySelector('.qr-pop');
+        if(!btn || !pop) return;
 
-    // ---------- 留言表单：AJAX 提交到 Web3Forms ----------
+        btn.addEventListener('click', function(e){
+            e.stopPropagation();
+            pop.style.display = pop.style.display === 'block' ? 'none' : 'block';
+        });
+    });
+    // 点击空白关闭所有二维码弹窗
+    document.addEventListener('click', function(e){
+        document.querySelectorAll('.qr-pop').forEach(function(pop){
+            if(!pop.contains(e.target)) pop.style.display = 'none';
+        });
+    });
+
+    // ---------- 留言表单 AJAX ----------
     var form = document.getElementById('contact-form');
     var result = document.getElementById('form-result');
     var submitBtn = document.getElementById('submitBtn');
-    var COOLDOWN = 60; // 同浏览器冷却秒数（前端限制，非真实 IP 限流）
+    var COOLDOWN = 60;
 
     form.addEventListener('submit', function(e){
         e.preventDefault();
-
-        // 前端冷却：防止同一浏览器短时间重复提交
         var last = parseInt(localStorage.getItem('msg_last') || '0', 10);
         var now = Date.now();
         if(now - last < COOLDOWN * 1000){
@@ -708,8 +711,8 @@
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify(object)
         })
-        .then(function(res){ return res.json(); })
-        .then(function(json){
+        .then(res=>res.json())
+        .then(json=>{
             if(json.success){
                 localStorage.setItem('msg_last', String(Date.now()));
                 result.style.color = '#27ae60';
@@ -720,11 +723,11 @@
                 result.textContent = json.message || '投递失败，请稍后再试。';
             }
         })
-        .catch(function(){
+        .catch(()=>{
             result.style.color = '#c0392b';
             result.textContent = '网络异常，请稍后再试。';
         })
-        .finally(function(){ submitBtn.disabled = false; });
+        .finally(()=> submitBtn.disabled = false);
     });
 })();
 </script>
