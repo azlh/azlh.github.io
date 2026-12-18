@@ -1,17 +1,36 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh">
 <head>
 <meta charset="utf-8">
 <title>左之</title>
-<!-- Stylesheets -->
+<!-- 样式：全部本地加载（无第三方阻塞资源） -->
 <link href="css/bootstrap.css" rel="stylesheet">
+<link href="css/fonts.css" rel="stylesheet">
+<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/flaticon.css" rel="stylesheet">
+<link href="css/animate.css" rel="stylesheet">
+<link href="css/custom-animate.css" rel="stylesheet">
+<link href="css/jquery.fancybox.min.css" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
 <link href="css/responsive.css" rel="stylesheet">
 
+<!-- 脚本：defer 并行下载，页面解析完按顺序执行，不阻塞首屏 -->
+<script defer src="js/jquery.js"></script>
+<script defer src="js/bootstrap.min.js"></script>
+<script defer src="js/wow.js"></script>
+<script defer src="js/appear.js"></script>
+<script defer src="js/jquery.fancybox.js"></script>
+<script defer src="js/element-in-view.js"></script>
+<script defer src="js/knob.js"></script>
+<script defer src="js/pagenav.js"></script>
+<script defer src="js/jquery-type.js"></script>
+<script defer src="js/jquery.nicescroll.min.js"></script>
+<script defer src="js/particle-alone.js"></script>
+<script defer src="js/script.js"></script>
 <!--Favicon-->
 <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
 <link rel="icon" href="images/favicon.png" type="image/x-icon">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
 <!-- Responsive -->
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
@@ -195,7 +214,7 @@
             <strong>微信:</strong> azlhwe
             <button type="button" class="mini-btn qr-btn">扫码</button>
             <div class="qr-pop">
-                <img src="images/resource/QR.png" alt="微信二维码">
+                <img src="images/resource/QR.png" loading="lazy" decoding="async" alt="微信二维码">
             </div>
         </li>
     </ul>
@@ -432,7 +451,7 @@
 									<div class="projects-block col-md-6">
                                         <div class="inner-box">
                                             <figure class="image">
-                                                <img src="images/gallery/3.jpg" alt="image">
+                                                <img src="images/gallery/3-thumb.jpg" alt="image">
                                                 <div class="overlay">
                                                     <a class="lightbox-image option-btn" title="Image Caption Here" data-fancybox-group="example-gallery" href="images/gallery/3.gif">
                                                         <i class="fa fa-search"></i>
@@ -558,7 +577,7 @@
                         <span class="icon flaticon-smartphone"></span>微信: <br>azlhwe
                         <button type="button" class="mini-btn" id="qrBtn">扫码</button>
                         <div class="qr-pop" id="qrPop">
-                            <img src="images/resource/QR.png" alt="微信二维码">
+                            <img src="images/resource/QR.png" loading="lazy" decoding="async" alt="微信二维码">
                         </div>
                     </li>
 
@@ -615,25 +634,6 @@
 <!--End pagewrapper-->
 
 
-<script src="js/jquery.js"></script> 
-
-<script src="js/bootstrap.min.js"></script>
-<script src="js/jquery.mCustomScrollbar.concat.min.js"></script>
-<script src="js/owl.js"></script>
-<script src="js/wow.js"></script>
-<script src="js/appear.js"></script>
-<script src="js/jquery.fancybox.js"></script>
-<script src="js/element-in-view.js"></script>
-<script src="js/knob.js"></script>
-<script src="js/validate.js"></script>
-<script src="js/mousemoveparallax.js"></script>
-<script src="js/pagenav.js"></script>
-<script src="js/jquery-type.js"></script>
-<script src="js/jquery.nicescroll.min.js"></script>
-<script src="js/particle-alone.js"></script>
-<script src="js/script.js"></script>
-
-<!--End Google Map APi-->
 <style>
 /* 小按钮 */
 .mini-btn{

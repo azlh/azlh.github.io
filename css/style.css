@@ -21,20 +21,11 @@
 
  ***/
 
-@import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800|Work+Sans:400,500,700');
+/* 字体与第三方样式改为在 HTML <head> 中用 <link> 并行加载，不再使用 @import（@import 会造成串行阻塞）。
+   对应文件：css/fonts.css  css/fontawesome-6.min.css  css/flaticon.css  css/animate.css
+             css/custom-animate.css  css/jquery.fancybox.min.css
 
-/*font-family: 'Poppins', sans-serif;
-font-family: 'Work Sans', sans-serif;*/
-
-@import url('font-awesome.css');
-@import url('flaticon.css');
-@import url('animate.css');
-@import url('owl.css');
-@import url('jquery-ui.css');
-@import url('jquery.fancybox.min.css');
-@import url('jquery.mCustomScrollbar.min.css');
-@import url('custom-animate.css');
-@import url('multi-scroll.css');
+   字体族：'Poppins'（标题）/ 'Work Sans'（正文），已本地自托管，见 css/fonts.css */
 
 /*** 
 
