@@ -5,27 +5,35 @@
 <title>随写 | 李华 · 阿左</title>
 <meta name="description" content="李华（阿左）的随写文章。">
 
-<link href="css/fonts.css" rel="stylesheet">
-<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/vendor-core.css" rel="stylesheet">
 <link href="css/blog.css" rel="stylesheet">
 
 <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
 <link rel="icon" href="images/favicon.png" type="image/x-icon">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f4f1ea">
 <script>document.documentElement.className += ' js';</script>
 </head>
 
-<body>
+<body class="jpage">
 
-<header class="topbar is-stuck" id="topbar">
+<div class="jshell">
+<div class="jcard">
+
+<header class="topbar" id="topbar">
     <div class="container topbar-inner">
-        <a href="index.html" class="brand">AZLH<small>Journal</small></a>
+        <a href="index.html" class="brand">
+            <img src="images/logo.png" alt="AZLH">
+            <span>
+                <span class="brand-txt">AZLH</span>
+                <small>Journal</small>
+            </span>
+        </a>
         <nav class="topnav">
             <a href="index.html">主页</a>
             <a href="index.html#work">项目</a>
-            <a href="index.html#resume">Résumé</a>
+            <a href="Resume.html">Résumé</a>
             <a href="blog.html" class="is-active">随写</a>
         </nav>
     </div>
@@ -43,10 +51,13 @@
 <footer class="footer">
     <div class="container footer-inner">
         <span>© 2026 李华（阿左）</span>
-        <span><a href="admin.html"><i class="fa-solid fa-lock"></i> 后台</a></span>
+        <span><a href="admin.html"><i class="fa-solid fa-lock"></i>后台</a></span>
         <a href="index.html">返回主页</a>
     </div>
 </footer>
+
+</div>
+</div>
 
 <script src="js/blog.js" defer></script>
 </body>

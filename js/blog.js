@@ -1,12 +1,14 @@
 /* ==========================================================================
-   blog.js — 随写：列表页 / 文章页 / 首页最新五篇 共用
-   纯原生 JS，无依赖。对外暴露 window.BlogKit 供首页调用。
+   blog.js — 随写：列表页（分页 + 专题）/ 文章页 / 首页最新五篇 共用
+   纯原生 JS，无依赖。对外暴露 window.BlogKit。
+   数据：data/posts.json → { site, updated, series:[{name,intro}], posts:[{...}] }
    ========================================================================== */
 (function () {
 	'use strict';
 
 	var DATA_URL = 'data/posts.json';
 	var CATEGORIES = ['随笔', '分享', '写作', '其它'];
+	var PAGE_SIZE = 20;
 
 	/* ---------------------------- 工具 ---------------------------- */
 
@@ -34,6 +36,13 @@
 		var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 		if (!m) { return { md: s, y: '' }; }
 		return { md: m[2] + ' / ' + m[3], y: m[1] };
+	}
+
+	function fullDate(d) {
+		var s = normalizeDate(d);
+		var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+		if (!m) { return s; }
+		return m[1] + '.' + m[2] + '.' + m[3];
 	}
 
 	function readingTime(body) {
@@ -156,25 +165,45 @@
 
 	/* ---------------------------- 数据 ---------------------------- */
 
-	function fetchPosts() {
+	function fetchData() {
 		return fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
 			.then(function (r) {
 				if (!r.ok) { throw new Error('HTTP ' + r.status); }
 				return r.json();
 			})
 			.then(function (data) {
-				var posts = (data && data.posts) || [];
-				posts = posts.filter(function (p) { return p && p.title; });
+				var posts = ((data && data.posts) || []).filter(function (p) { return p && p.title; });
+
 				posts.forEach(function (p) {
 					p.date = normalizeDate(p.date);
-					p.category = (p.category || '其它');
+					p.category = p.category || '其它';
 					if (CATEGORIES.indexOf(p.category) === -1) { p.category = '其它'; }
+					p.series = String(p.series == null ? '' : p.series).trim();
 				});
+
+				/* 新→旧 */
 				posts.sort(function (a, b) {
 					if (a.date === b.date) { return String(b.id).localeCompare(String(a.id)); }
 					return a.date < b.date ? 1 : -1;
 				});
-				return posts;
+
+				/* 专题：允许写成字符串或 {name, intro} */
+				var series = ((data && data.series) || []).map(function (s) {
+					if (typeof s === 'string') { return { name: s.trim(), intro: '' }; }
+					return {
+						name: String((s && s.name) || '').trim(),
+						intro: String((s && s.intro) || '').trim()
+					};
+				}).filter(function (s) { return s.name; });
+
+				/* 文章里出现、但没登记的专题，自动补一条，保证不丢文章 */
+				posts.forEach(function (p) {
+					if (!p.series) { return; }
+					var hit = series.some(function (s) { return s.name === p.series; });
+					if (!hit) { series.push({ name: p.series, intro: '' }); }
+				});
+
+				return { posts: posts, series: series };
 			});
 	}
 
@@ -183,14 +212,21 @@
 		return base + 'post.html?id=' + encodeURIComponent(p.id);
 	}
 
+	function seriesUrl(name) {
+		var base = document.body.getAttribute('data-base') || '';
+		return base + 'blog.html?s=' + encodeURIComponent(name);
+	}
+
 	/* ---------------------------- 列表页 ---------------------------- */
 
-	function initList(posts) {
+	function initList(data) {
+		var posts = data.posts;
 		var wrap = document.getElementById('postList');
 		var tabs = document.getElementById('tabs');
+		var pager = document.getElementById('pager');
 		if (!wrap) { return; }
 
-		var current = '全部';
+		var state = { cat: '全部', page: 1 };
 		var counts = { '全部': posts.length };
 		CATEGORIES.forEach(function (c) { counts[c] = 0; });
 		posts.forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
@@ -201,7 +237,9 @@
 				var b = btn.querySelector('b');
 				if (b && counts[cat] != null) { b.textContent = counts[cat]; }
 				btn.addEventListener('click', function () {
-					current = cat;
+					if (state.cat === cat) { return; }
+					state.cat = cat;
+					state.page = 1;
 					Array.prototype.forEach.call(tabs.querySelectorAll('.tab'), function (x) {
 						x.classList.toggle('is-on', x === btn);
 					});
@@ -210,33 +248,86 @@
 			});
 		}
 
+		function filtered() {
+			return posts.filter(function (p) { return state.cat === '全部' || p.category === state.cat; });
+		}
+
+		function renderPager(total) {
+			if (!pager) { return; }
+			var pages = Math.ceil(total / PAGE_SIZE);
+			if (pages <= 1) {
+				pager.innerHTML = '';
+				pager.classList.remove('is-on');
+				return;
+			}
+			pager.classList.add('is-on');
+
+			var nums = [];
+			for (var i = 1; i <= pages; i++) {
+				if (i === 1 || i === pages || Math.abs(i - state.page) <= 1) { nums.push(i); }
+			}
+			var html = '<button type="button" class="pager-arrow" data-page="' + (state.page - 1) + '"' +
+				(state.page === 1 ? ' disabled' : '') + ' aria-label="上一页">' +
+				'<i class="fa-solid fa-arrow-left"></i></button>';
+
+			var last = 0;
+			nums.forEach(function (n) {
+				if (last && n - last > 1) { html += '<span class="pager-gap">…</span>'; }
+				html += '<button type="button" class="pager-num' + (n === state.page ? ' is-on' : '') +
+					'" data-page="' + n + '">' + n + '</button>';
+				last = n;
+			});
+
+			html += '<button type="button" class="pager-arrow" data-page="' + (state.page + 1) + '"' +
+				(state.page === pages ? ' disabled' : '') + ' aria-label="下一页">' +
+				'<i class="fa-solid fa-arrow-right"></i></button>' +
+				'<span class="pager-total">共 ' + total + ' 篇 · 第 ' + state.page + ' / ' + pages + ' 页</span>';
+
+			pager.innerHTML = html;
+		}
+
 		function render() {
-			var list = posts.filter(function (p) { return current === '全部' || p.category === current; });
+			var list = filtered();
+			var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+			if (state.page > pages) { state.page = pages; }
+
 			if (!list.length) {
 				wrap.innerHTML =
 					'<div class="empty">' +
 						'<div class="empty-icon"><i class="fa-regular fa-file-lines"></i></div>' +
 						'<h3>' + (posts.length ? '这个栏目还空着' : '还没有文章') + '</h3>' +
-						'<p>' + (posts.length ? '换一个标签看看，或者稍后再来。' : '去后台写第一篇，保存后自动出现在这里。') + '</p>' +
+						'<p>' + (posts.length ? '换一个标签看看，或者从菜单进专题。' : '从菜单进后台写第一篇，保存后自动出现在这里。') + '</p>' +
 						(posts.length ? '' : '<a href="admin.html">写第一篇</a>') +
 					'</div>';
+				renderPager(0);
 				return;
 			}
-			wrap.innerHTML = list.map(function (p, i) {
+
+			var start = (state.page - 1) * PAGE_SIZE;
+			var slice = list.slice(start, start + PAGE_SIZE);
+
+			wrap.innerHTML = slice.map(function (p, i) {
 				var d = shortDate(p.date);
-				return '<a class="post-row reveal" style="transition-delay:' + Math.min(i * 45, 300) + 'ms" href="' + postUrl(p) + '">' +
+				var seriesChip = p.series
+					? '<span class="chip chip--series"><i class="fa-solid fa-layer-group"></i> ' + escapeHtml(p.series) + '</span>'
+					: '';
+				return '<a class="post-row reveal" style="transition-delay:' + Math.min(i * 40, 280) + 'ms" href="' + postUrl(p) + '">' +
 					'<div class="post-date"><strong>' + d.md + '</strong>' + d.y + '</div>' +
 					'<div>' +
 						'<h2 class="post-row-title">' + escapeHtml(p.title) + '</h2>' +
 						'<p class="post-row-excerpt">' + escapeHtml(excerpt(p.body)) + '</p>' +
 						'<div class="post-row-meta">' +
 							'<span class="chip' + (p.category === '随笔' ? ' chip--violet' : '') + '">' + p.category + '</span>' +
+							seriesChip +
 							'<span class="dot"></span><span>' + readingTime(p.body) + '</span>' +
 						'</div>' +
 					'</div>' +
 					'<span class="post-row-go"><i class="fa-solid fa-arrow-right"></i></span>' +
 				'</a>';
 			}).join('');
+
+			renderPager(list.length);
+
 			requestAnimationFrame(function () {
 				Array.prototype.forEach.call(wrap.querySelectorAll('.reveal'), function (el) {
 					el.classList.add('is-in');
@@ -244,7 +335,125 @@
 			});
 		}
 
+		if (pager) {
+			pager.addEventListener('click', function (e) {
+				var btn = e.target.closest('[data-page]');
+				if (!btn || btn.disabled) { return; }
+				var n = parseInt(btn.getAttribute('data-page'), 10);
+				if (!n || n === state.page) { return; }
+				state.page = n;
+				render();
+				window.scrollTo({ top: Math.max(0, wrap.offsetTop - 140), behavior: 'smooth' });
+			});
+		}
+
 		render();
+	}
+
+	/* ---------------------------- 专题 ---------------------------- */
+
+	function initSeries(data) {
+		var box = document.getElementById('seriesList');
+		if (!box) { return; }
+
+		var posts = data.posts;
+		var groups = [];
+
+		data.series.forEach(function (s) {
+			var list = posts.filter(function (p) { return p.series === s.name; });
+			if (!list.length) { return; }
+			var asc = list.slice().reverse();           /* posts 是新的在前，反转即最早→最新 */
+			groups.push({
+				name: s.name,
+				intro: s.intro,
+				postsAsc: asc,
+				from: asc[0].date,
+				to: asc[asc.length - 1].date
+			});
+		});
+
+		/* 最近还在写的专题排前面 */
+		groups.sort(function (a, b) { return a.to < b.to ? 1 : a.to > b.to ? -1 : 0; });
+
+		if (!groups.length) {
+			box.innerHTML =
+				'<div class="empty">' +
+					'<div class="empty-icon"><i class="fa-solid fa-layer-group"></i></div>' +
+					'<h3>还没有专题</h3>' +
+					'<p>在后台给文章选一个「专题」，同一主题的几篇就会自动串成一条线。</p>' +
+				'</div>';
+			return;
+		}
+
+		box.innerHTML = groups.map(function (g, i) {
+			return '<article class="series-card" data-name="' + escapeHtml(g.name) + '">' +
+				'<button type="button" class="series-head" aria-expanded="false">' +
+					'<span class="series-num">' + pad2(i + 1) + '</span>' +
+					'<span class="series-main">' +
+						'<span class="series-name">' + escapeHtml(g.name) + '</span>' +
+						'<span class="series-intro">' + (g.intro ? escapeHtml(g.intro) : '还没有写专题说明。') + '</span>' +
+					'</span>' +
+					'<span class="series-meta">' +
+						'<b>' + g.postsAsc.length + '</b> 篇' +
+						'<i>' + fullDate(g.from) + (g.from === g.to ? '' : ' — ' + fullDate(g.to)) + '</i>' +
+					'</span>' +
+					'<span class="series-chev"><i class="fa-solid fa-chevron-down"></i></span>' +
+				'</button>' +
+				'<div class="series-body"><div class="series-body-in">' +
+					'<div class="series-tools">' +
+						'<span class="series-order-label">时间线 · 从早到晚</span>' +
+						'<button type="button" class="series-order" data-order="asc">倒序 <i class="fa-solid fa-arrow-down-wide-short"></i></button>' +
+					'</div>' +
+					'<ol class="series-posts">' + g.postsAsc.map(function (p) {
+						return '<li>' +
+							'<a href="' + postUrl(p) + '">' +
+								'<span class="sp-date">' + fullDate(p.date) + '</span>' +
+								'<span class="sp-title">' + escapeHtml(p.title) + '</span>' +
+								'<i class="fa-solid fa-arrow-right"></i>' +
+							'</a>' +
+						'</li>';
+					}).join('') + '</ol>' +
+				'</div></div>' +
+			'</article>';
+		}).join('');
+
+		box.addEventListener('click', function (e) {
+			var card = e.target.closest('.series-card');
+			if (!card) { return; }
+
+			/* 倒序开关 */
+			var orderBtn = e.target.closest('.series-order');
+			if (orderBtn) {
+				e.stopPropagation();
+				var ol = card.querySelector('.series-posts');
+				var desc = orderBtn.getAttribute('data-order') !== 'desc';
+				Array.prototype.slice.call(ol.children).reverse().forEach(function (li) { ol.appendChild(li); });
+				orderBtn.setAttribute('data-order', desc ? 'desc' : 'asc');
+				orderBtn.innerHTML = desc
+					? '正序 <i class="fa-solid fa-arrow-up-wide-short"></i>'
+					: '倒序 <i class="fa-solid fa-arrow-down-wide-short"></i>';
+				card.querySelector('.series-order-label').textContent = desc ? '时间线 · 从晚到早' : '时间线 · 从早到晚';
+				return;
+			}
+
+			var head = e.target.closest('.series-head');
+			if (!head) { return; }
+			var open = card.classList.toggle('is-open');
+			head.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+
+		/* 从文章页 ?s=专题名 过来，自动展开那一个 */
+		var want = new URLSearchParams(location.search).get('s');
+		if (want) {
+			var target = box.querySelector('.series-card[data-name="' + want.replace(/"/g, '\\"') + '"]');
+			if (target) {
+				target.classList.add('is-open');
+				target.querySelector('.series-head').setAttribute('aria-expanded', 'true');
+				setTimeout(function () {
+					target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				}, 260);
+			}
+		}
 	}
 
 	/* ---------------------------- 文章页 ---------------------------- */
@@ -277,6 +486,11 @@
 			return '<span class="chip">#' + escapeHtml(t) + '</span>';
 		}).join('');
 
+		var seriesChip = p.series
+			? '<a class="chip chip--series" href="' + seriesUrl(p.series) + '">' +
+				'<i class="fa-solid fa-layer-group"></i> ' + escapeHtml(p.series) + '</a>'
+			: '';
+
 		host.innerHTML =
 			'<a class="article-back" href="blog.html"><i class="fa-solid fa-arrow-left"></i> 随写</a>' +
 			'<div class="article-head">' +
@@ -285,14 +499,23 @@
 				'<div class="article-meta">' +
 					'<span>' + p.date + '</span><span class="dot"></span>' +
 					'<span>' + readingTime(p.body) + '</span>' +
+					(seriesChip ? '<span class="dot"></span>' + seriesChip : '') +
 					(tags ? '<span class="dot"></span>' + tags : '') +
 				'</div>' +
 			'</div>' +
 			'<div class="article-body" id="articleBody">' + renderMarkdown(p.body) + '</div>';
 
-		/* 上下篇 */
-		var prev = posts[idx + 1];
-		var next = posts[idx - 1];
+		/* 上下篇：同一专题里优先串起来 */
+		var sameSeries = p.series
+			? posts.filter(function (x) { return x.series === p.series; })
+			: posts;
+		var j = -1;
+		for (var k = 0; k < sameSeries.length; k++) {
+			if (sameSeries[k].id === p.id) { j = k; break; }
+		}
+		var prev = j > -1 ? sameSeries[j + 1] : posts[idx + 1];
+		var next = j > -1 ? sameSeries[j - 1] : posts[idx - 1];
+
 		if (prev || next) {
 			var nav = document.createElement('div');
 			nav.className = 'article-nav';
@@ -338,16 +561,20 @@
 			document.getElementById('latestPosts');
 		if (!wants) { return; }
 
-		fetchPosts().then(function (posts) {
-			if (document.getElementById('postList')) { initList(posts); }
-			if (document.getElementById('articleBody')) { initArticle(posts); }
-			if (document.getElementById('latestPosts')) { initLatest(posts); }
+		fetchData().then(function (data) {
+			if (document.getElementById('postList')) { initList(data); }
+			if (document.getElementById('seriesList')) { initSeries(data); }
+			if (document.getElementById('articleBody')) { initArticle(data.posts); }
+			if (document.getElementById('latestPosts')) { initLatest(data.posts); }
+
+			document.dispatchEvent(new CustomEvent('blog:ready', { detail: data }));
 		}).catch(function (err) {
 			var msg = '<div class="notice"><h3>文章加载失败</h3><p>' +
 				'如果你是在本地双击打开的 HTML，浏览器会拦截读取 <code>data/posts.json</code>。' +
 				'请用仓库里的 <code>preview.bat</code> 起一个本地服务再看。</p>' +
 				'<p style="margin-top:8px;color:var(--faint)">' + escapeHtml(err && err.message) + '</p></div>';
 			if (document.getElementById('postList')) { document.getElementById('postList').innerHTML = msg; }
+			if (document.getElementById('seriesList')) { document.getElementById('seriesList').innerHTML = msg; }
 			if (document.getElementById('latestPosts')) {
 				document.getElementById('latestPosts').innerHTML = '<div class="latest-empty">文章加载失败</div>';
 			}
@@ -355,11 +582,14 @@
 	}
 
 	window.BlogKit = {
-		fetchPosts: fetchPosts,
+		fetchData: fetchData,
+		fetchPosts: function () { return fetchData().then(function (d) { return d.posts; }); },
 		renderMarkdown: renderMarkdown,
 		excerpt: excerpt,
 		escapeHtml: escapeHtml,
-		CATEGORIES: CATEGORIES
+		normalizeDate: normalizeDate,
+		CATEGORIES: CATEGORIES,
+		PAGE_SIZE: PAGE_SIZE
 	};
 
 	if (document.readyState === 'loading') {

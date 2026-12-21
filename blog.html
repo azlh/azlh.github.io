@@ -3,31 +3,44 @@
 <head>
 <meta charset="utf-8">
 <title>随写 | 李华 · 阿左</title>
-<meta name="description" content="李华（阿左）的随写：随笔、分享、写作与其它。想到什么写什么，不定期更新。">
+<meta name="description" content="李华（阿左）的随写：随笔、分享、写作、专题与其它。想到什么写什么，不定期更新。">
 
-<link href="css/fonts.css" rel="stylesheet">
-<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/vendor-core.css" rel="stylesheet">
 <link href="css/blog.css" rel="stylesheet">
 
 <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
 <link rel="icon" href="images/favicon.png" type="image/x-icon">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f4f1ea">
 <script>document.documentElement.className += ' js';</script>
 </head>
 
-<body>
+<body class="jpage" data-base="">
+
+<div class="jshell">
+<div class="jcard">
 
 <header class="topbar" id="topbar">
     <div class="container topbar-inner">
-        <a href="index.html" class="brand">AZLH<small>Journal</small></a>
-        <nav class="topnav">
-            <a href="index.html">主页</a>
-            <a href="index.html#work">项目</a>
-            <a href="index.html#resume">Résumé</a>
-            <a href="blog.html" class="is-active">随写</a>
-        </nav>
+        <a href="index.html" class="brand">
+            <img src="images/logo.png" alt="AZLH">
+            <span>
+                <span class="brand-txt">AZLH</span>
+                <small>Journal</small>
+            </span>
+        </a>
+
+        <div class="navmenu" id="navMenu">
+            <button type="button" class="burger" id="navMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="navmenu-panel" id="navMenuPanel">
+                <button type="button" data-goto="series"><i class="fa-solid fa-layer-group"></i>专题</button>
+                <a href="#guestbook" data-goto="guestbook"><i class="fa-solid fa-comment-dots"></i>留言</a>
+                <button type="button" data-goto="admin"><i class="fa-solid fa-lock"></i>后台</button>
+            </div>
+        </div>
     </div>
 </header>
 
@@ -52,11 +65,13 @@
         </div>
     </div>
 
-    <div class="list">
+    <!-- 列表视图 -->
+    <div class="list view is-on" id="listView">
         <div class="container">
             <div id="postList">
                 <div class="loading">正在加载</div>
             </div>
+            <nav class="pager" id="pager" aria-label="分页"></nav>
             <noscript>
                 <div class="notice">
                     <h3>需要开启 JavaScript</h3>
@@ -65,25 +80,273 @@
             </noscript>
         </div>
     </div>
+
+    <!-- 专题视图 -->
+    <div class="list view" id="seriesView">
+        <div class="container">
+            <div class="series-top">
+                <div>
+                    <div class="eyebrow">Series · 专题</div>
+                    <h2 class="series-title">一根线，串起来的几篇</h2>
+                </div>
+                <button type="button" class="series-back" id="seriesBack">
+                    <i class="fa-solid fa-arrow-left"></i> 回到列表
+                </button>
+            </div>
+            <div id="seriesList">
+                <div class="loading">正在加载</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 留言 -->
+    <section class="guestbook" id="guestbook">
+        <div class="container">
+            <div class="guestbook-head">
+                <div class="eyebrow">Message · 留言</div>
+                <h2 class="guestbook-title">有话，<em>就写在这里</em></h2>
+                <p class="guestbook-lead">不必注册，填个称呼与邮箱即可。我会看到，也会回。</p>
+            </div>
+
+            <div class="gb-grid">
+                <div class="gb-side">
+                    <h4 class="gb-h">沟通常乐</h4>
+                    <ul class="gb-list">
+                        <li>
+                            <span class="ico"><i class="fa-solid fa-location-dot"></i></span>
+                            <strong>现居</strong>厦门市湖里区
+                        </li>
+                        <li class="qr-item">
+                            <span class="ico"><i class="fa-brands fa-weixin"></i></span>
+                            <strong>微信</strong>azlhwe
+                            <button type="button" class="mini-btn qr-btn">扫码</button>
+                            <div class="qr-pop">
+                                <img src="images/resource/QR.png" loading="lazy" decoding="async" alt="微信二维码">
+                            </div>
+                        </li>
+                        <li>
+                            <span class="ico"><i class="fa-solid fa-envelope"></i></span>
+                            <strong>邮箱</strong>lhcarl@live.com
+                            <a class="mini-btn" href="mailto:lhcarl@live.com?subject=来自随写页的访客">对话</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="gb-main">
+                    <h4 class="gb-h">请君提笔</h4>
+                    <form class="gb-form" id="guest-form">
+                        <input type="hidden" name="access_key" value="1669b056-3a7f-4afe-906b-5ce7c2c205dc">
+                        <input type="hidden" name="subject" value="随写页新留言">
+                        <input type="checkbox" name="botcheck" class="gb-bot" tabindex="-1" autocomplete="off">
+
+                        <div class="gb-row">
+                            <label class="gb-field">
+                                <span>称呼</span>
+                                <input type="text" name="username" placeholder="尊姓大名" required>
+                            </label>
+                            <label class="gb-field">
+                                <span>邮箱</span>
+                                <input type="email" name="email" placeholder="联系邮箱" required>
+                            </label>
+                        </div>
+
+                        <label class="gb-field">
+                            <span>留言</span>
+                            <textarea name="message" rows="5" placeholder="留诗一首" required></textarea>
+                        </label>
+
+                        <div class="gb-foot">
+                            <button type="submit" class="gb-submit" id="gbSubmit">
+                                辍笔 <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <div class="gb-result" id="gbResult" role="status"></div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
 </main>
 
 <footer class="footer">
     <div class="container footer-inner">
         <span>© 2026 李华（阿左）</span>
-        <span><a href="admin.html"><i class="fa-solid fa-lock"></i> 后台</a></span>
-        <a href="index.html">返回主页</a>
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i>返回主页</a>
     </div>
 </footer>
 
+</div>
+</div>
+
+<!-- 后台密码 -->
+<div class="lock" id="lock" aria-hidden="true">
+    <div class="lock-dialog" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+        <button type="button" class="lock-close" data-close aria-label="关闭">×</button>
+        <div class="lock-eyebrow">Admin only</div>
+        <h3 class="lock-title" id="lockTitle">后台入口</h3>
+        <p class="lock-tip">文章都放在公开的 JSON 里，谁都能读；要改，先对上口令。</p>
+        <input type="password" id="lockInput" class="lock-input" placeholder="输入口令" autocomplete="off">
+        <div class="lock-msg" id="lockMsg"></div>
+        <button type="button" class="lock-go" id="lockGo">进入后台</button>
+    </div>
+</div>
+
 <script src="js/blog.js" defer></script>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
-    var bar = document.getElementById('topbar');
-    var onScroll = function(){
-        bar.classList.toggle('is-stuck', window.scrollY > 8);
-    };
-    window.addEventListener('scroll', onScroll, {passive:true});
-    onScroll();
+document.addEventListener('DOMContentLoaded', function () {
+    /* ---------------- 菜单 ---------------- */
+    var menu = document.getElementById('navMenu');
+    var menuBtn = document.getElementById('navMenuBtn');
+
+    function closeMenu() {
+        menu.classList.remove('is-open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = menu.classList.toggle('is-open');
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+        if (!menu.contains(e.target)) { closeMenu(); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeMenu(); closeLock(); }
+    });
+
+    menu.querySelectorAll('[data-goto]').forEach(function (el) {
+        el.addEventListener('click', function () { closeMenu(); });
+    });
+
+    /* ---------------- 视图切换 ---------------- */
+    var listView = document.getElementById('listView');
+    var seriesView = document.getElementById('seriesView');
+
+    function showSeries() {
+        listView.classList.remove('is-on');
+        seriesView.classList.add('is-on');
+        document.getElementById('tabs').classList.add('is-hidden');
+        window.scrollTo({ top: seriesView.offsetTop - 40, behavior: 'smooth' });
+        history.replaceState(null, '', '#series');
+    }
+    function showList(scroll) {
+        seriesView.classList.remove('is-on');
+        listView.classList.add('is-on');
+        document.getElementById('tabs').classList.remove('is-hidden');
+        if (scroll) { window.scrollTo({ top: listView.offsetTop - 70, behavior: 'smooth' }); }
+        history.replaceState(null, '', '#list');
+    }
+
+    document.querySelector('[data-goto="series"]').addEventListener('click', showSeries);
+    document.getElementById('seriesBack').addEventListener('click', function () { showList(true); });
+
+    /* 从文章页带 ?s=专题名 过来时，直接开专题 */
+    var wantSeries = new URLSearchParams(location.search).get('s');
+    if (wantSeries) {
+        document.addEventListener('blog:ready', function () { showSeries(); });
+    }
+
+    /* ---------------- 微信二维码 ---------------- */
+    document.querySelectorAll('.qr-item').forEach(function (item) {
+        var btn = item.querySelector('.qr-btn');
+        var pop = item.querySelector('.qr-pop');
+        if (!btn || !pop) { return; }
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            pop.style.display = pop.style.display === 'block' ? 'none' : 'block';
+        });
+    });
+    document.addEventListener('click', function (e) {
+        document.querySelectorAll('.qr-pop').forEach(function (pop) {
+            if (!pop.contains(e.target)) { pop.style.display = 'none'; }
+        });
+    });
+
+    /* ---------------- 后台口令 ---------------- */
+    var lock = document.getElementById('lock');
+    var lockInput = document.getElementById('lockInput');
+    var lockMsg = document.getElementById('lockMsg');
+    var lockGo = document.getElementById('lockGo');
+    var ADMIN_PASS = 'azuo.123';
+
+    function openLock() {
+        lock.classList.add('is-open');
+        lock.setAttribute('aria-hidden', 'false');
+        lockMsg.className = 'lock-msg';
+        lockMsg.textContent = '';
+        lockInput.value = '';
+        setTimeout(function () { lockInput.focus(); }, 260);
+    }
+    function closeLock() {
+        lock.classList.remove('is-open');
+        lock.setAttribute('aria-hidden', 'true');
+        lockInput.value = '';
+    }
+
+    document.querySelector('[data-goto="admin"]').addEventListener('click', openLock);
+    lock.querySelector('.lock-close').addEventListener('click', closeLock);
+    lock.addEventListener('click', function (e) { if (e.target === lock) { closeLock(); } });
+
+    function tryEnter() {
+        if (lockInput.value.trim() === ADMIN_PASS) {
+            lockMsg.className = 'lock-msg ok';
+            lockMsg.textContent = '口令正确，正在进入…';
+            sessionStorage.setItem('azlh_admin_ok', '1');
+            setTimeout(function () { location.href = 'admin.html'; }, 380);
+        } else {
+            lockMsg.className = 'lock-msg err';
+            lockMsg.textContent = '口令不对。';
+            lockInput.select();
+        }
+    }
+    lockGo.addEventListener('click', tryEnter);
+    lockInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { tryEnter(); } });
+
+    /* ---------------- 留言（与主页同一套 web3forms） ---------------- */
+    var form = document.getElementById('guest-form');
+    var result = document.getElementById('gbResult');
+    var submit = document.getElementById('gbSubmit');
+    var COOLDOWN = 60;
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var last = parseInt(localStorage.getItem('gb_last') || '0', 10);
+        if (Date.now() - last < COOLDOWN * 1000) {
+            result.className = 'gb-result err';
+            result.textContent = '稍安勿躁，' + COOLDOWN + ' 秒后方可再留一言。';
+            return;
+        }
+
+        var object = Object.fromEntries(new FormData(form).entries());
+        submit.disabled = true;
+        result.className = 'gb-result';
+        result.textContent = '正在递笺……';
+
+        fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(object)
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (json) {
+            if (json.success) {
+                localStorage.setItem('gb_last', String(Date.now()));
+                result.className = 'gb-result ok';
+                result.textContent = json.message || '留言已收悉，多谢赐言。';
+                form.reset();
+            } else {
+                result.className = 'gb-result err';
+                result.textContent = json.message || '投递失败，请稍后再试。';
+            }
+        })
+        .catch(function () {
+            result.className = 'gb-result err';
+            result.textContent = '网络异常，请稍后再试。';
+        })
+        .then(function () { submit.disabled = false; });
+    });
 });
 </script>
 </body>

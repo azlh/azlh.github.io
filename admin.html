@@ -6,8 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<link href="css/fonts.css" rel="stylesheet">
-<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/vendor-core.css" rel="stylesheet">
 <link href="css/blog.css" rel="stylesheet">
 
 <link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
@@ -225,6 +224,49 @@ input:focus, select:focus, textarea:focus{
 
 .empty-line{ font-size: 12.5px; color: var(--faint); padding: 10px 0; }
 
+.btn--local{ background: #fff; color: var(--ink); border-color: rgba(145,71,255,.55); }
+.btn--local:hover{ background: rgba(145,71,255,.06); border-color: var(--violet); }
+
+/* 专题编辑 */
+.series-item{
+	border: 1px solid var(--line-soft);
+	border-radius: 11px;
+	padding: 13px 15px 12px;
+	margin-bottom: 12px;
+	background: #fdfdfb;
+	transition: border-color .25s ease, background .25s ease;
+}
+.series-item:focus-within{ border-color: rgba(145,71,255,.4); background: #fff; }
+.series-item-top{ display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.series-item-top input{
+	flex: 1;
+	padding: 8px 11px;
+	font-family: var(--font-display);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: .02em;
+	background: transparent;
+	border-color: transparent;
+}
+.series-item-top input:hover{ border-color: var(--line); background: #fff; }
+.series-item textarea{
+	width: 100%;
+	min-height: 66px;
+	padding: 8px 11px;
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 1.8;
+	background: transparent;
+	border-color: transparent;
+}
+.series-item textarea:hover{ border-color: var(--line); background: #fff; }
+.series-item-meta{
+	margin-top: 7px;
+	font-size: 10.5px;
+	letter-spacing: .1em;
+	color: var(--faint);
+}
+
 @media (max-width: 940px){
 	.adm-grid{ grid-template-columns: 1fr; }
 	.row-2{ grid-template-columns: 1fr; }
@@ -278,6 +320,13 @@ input:focus, select:focus, textarea:focus{
                     </div>
 
                     <div class="field">
+                        <label for="fSeries">专题 <span class="hint">可选 · 同一专题的几篇会在随写页串成一条时间线</span></label>
+                        <select id="fSeries">
+                            <option value="">不归入专题</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
                         <label for="fTags">标签 <span class="hint">用逗号分隔，可留空</span></label>
                         <input type="text" id="fTags" placeholder="例如：日常, 工具">
                     </div>
@@ -296,6 +345,17 @@ input:focus, select:focus, textarea:focus{
 
                     <div class="msg" id="msg"></div>
                     <div class="preview" id="preview"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>专题</h2>
+                        <span>名字 + 一段说明，随写页按此展开</span>
+                    </div>
+                    <div id="seriesList2"><div class="empty-line">正在读取…</div></div>
+                    <div class="btn-row">
+                        <button class="btn btn--ghost" id="btnAddSeries"><i class="fa-solid fa-plus"></i> 新增专题</button>
+                    </div>
                 </div>
 
                 <div class="panel">
@@ -327,6 +387,7 @@ input:focus, select:focus, textarea:focus{
 
                     <div class="btn-row">
                         <button class="btn btn--violet" id="btnPush"><i class="fa-brands fa-github"></i> 推送到 GitHub</button>
+                        <button class="btn btn--local" id="btnLocal"><i class="fa-solid fa-hard-drive"></i> 保存到本地</button>
                         <button class="btn btn--ghost" id="btnPull">从线上读取</button>
                         <button class="btn btn--ghost" id="btnExport"><i class="fa-solid fa-download"></i> 导出 posts.json</button>
                         <button class="btn btn--ghost" id="btnForget">清除 Token</button>
@@ -360,7 +421,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var LS_TOKEN = 'azlh_admin_token';
 
     var posts = [];
+    var series = [];
     var editingId = null;
+    var fileHandle = null;
 
     function esc(s) { return BlogKit.escapeHtml(s); }
 
@@ -400,6 +463,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<div class="post-item-title">' + esc(p.title) + '</div>' +
                     '<div class="post-item-meta">' +
                         '<span class="chip">' + esc(p.category) + '</span>' +
+                        (p.series ? '<span class="chip">专题 · ' + esc(p.series) + '</span>' : '') +
                         '<span>' + esc(p.date) + '</span>' +
                         '<span>' + String(p.body || '').replace(/\s/g, '').length + ' 字</span>' +
                     '</div>' +
@@ -412,6 +476,47 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
     }
 
+    /* ---------------- 专题 ---------------- */
+
+    function countIn(name) {
+        return posts.filter(function (p) { return p.series === name; }).length;
+    }
+
+    function fillSeriesSelect(current) {
+        var sel = $('fSeries');
+        var keep = current !== undefined ? current : sel.value;
+        var html = '<option value="">不归入专题</option>';
+        series.forEach(function (s) {
+            if (s.name) { html += '<option value="' + esc(s.name) + '">' + esc(s.name) + '</option>'; }
+        });
+        if (keep && !series.some(function (s) { return s.name === keep; })) {
+            html += '<option value="' + esc(keep) + '">' + esc(keep) + '</option>';
+        }
+        sel.innerHTML = html;
+        sel.value = keep || '';
+    }
+
+    function renderSeries() {
+        var box = $('seriesList2');
+        if (!series.length) {
+            box.innerHTML = '<div class="empty-line">还没有专题。点下面的「新增专题」，写个名字和一段说明。</div>';
+            fillSeriesSelect();
+            return;
+        }
+        box.innerHTML = series.map(function (s, i) {
+            var n = countIn(s.name);
+            return '<div class="series-item" data-i="' + i + '">' +
+                '<div class="series-item-top">' +
+                    '<input type="text" class="s-name" value="' + esc(s.name) + '" placeholder="专题名，例如：长夜">' +
+                    '<button class="icon-btn del" data-delseries="' + i + '" title="删除"><i class="fa-solid fa-trash-can"></i></button>' +
+                '</div>' +
+                '<textarea class="s-intro" rows="3" placeholder="这个专题讲什么，两三句就够。">' + esc(s.intro) + '</textarea>' +
+                '<div class="series-item-meta">' + (n ? n + ' 篇已归入' : '还没有文章归入') + '</div>' +
+            '</div>';
+        }).join('');
+        fillSeriesSelect();
+    }
+
     /* ---------------- 表单 ---------------- */
 
     function readForm() {
@@ -419,6 +524,7 @@ document.addEventListener('DOMContentLoaded', function () {
             id: editingId || '',
             title: $('fTitle').value.trim(),
             category: $('fCat').value,
+            series: $('fSeries').value || '',
             date: $('fDate').value || today(),
             tags: $('fTags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean),
             body: $('fBody').value
@@ -429,6 +535,7 @@ document.addEventListener('DOMContentLoaded', function () {
         editingId = p ? p.id : null;
         $('fTitle').value = p ? p.title : '';
         $('fCat').value = p ? p.category : '其它';
+        fillSeriesSelect(p ? (p.series || '') : '');
         $('fDate').value = p ? p.date : today();
         $('fTags').value = p && p.tags ? p.tags.join(', ') : '';
         $('fBody').value = p ? p.body : '';
@@ -465,6 +572,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 editingId: editingId,
                 title: $('fTitle').value,
                 category: $('fCat').value,
+                series: $('fSeries').value,
                 date: $('fDate').value,
                 tags: $('fTags').value,
                 body: $('fBody').value
@@ -479,6 +587,7 @@ document.addEventListener('DOMContentLoaded', function () {
             editingId = d.editingId || null;
             $('fTitle').value = d.title || '';
             $('fCat').value = d.category || '其它';
+            fillSeriesSelect(d.series || '');
             $('fDate').value = d.date || today();
             $('fTags').value = d.tags || '';
             $('fBody').value = d.body || '';
@@ -491,12 +600,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ---------------- 数据 ---------------- */
 
+    function payload() {
+        return { site: 'azlh', updated: today(), series: series, posts: posts };
+    }
+
+    function normalizeSeries(list) {
+        return (list || []).map(function (s) {
+            if (typeof s === 'string') { return { name: s.trim(), intro: '' }; }
+            return { name: String((s && s.name) || '').trim(), intro: String((s && s.intro) || '') };
+        }).filter(function (s) { return s.name; });
+    }
+
     function loadLocal() {
         return fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
             .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
             .then(function (data) {
                 posts = (data && data.posts) || [];
-                posts.forEach(function (p) { if (!p.category) { p.category = '其它'; } });
+                posts.forEach(function (p) {
+                    if (!p.category) { p.category = '其它'; }
+                    p.series = p.series || '';
+                });
+                series = normalizeSeries(data && data.series);
+                /* 文章里用到但没登记的专题，补进列表便于编辑说明 */
+                posts.forEach(function (p) {
+                    if (p.series && !series.some(function (s) { return s.name === p.series; })) {
+                        series.push({ name: p.series, intro: '' });
+                    }
+                });
+                renderSeries();
                 renderList();
                 return true;
             })
@@ -508,8 +639,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function download() {
-        var payload = { site: 'azlh', updated: today(), posts: posts };
-        var txt = JSON.stringify(payload, null, 2);
+        var txt = JSON.stringify(payload(), null, 2);
         var blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -519,6 +649,55 @@ document.addEventListener('DOMContentLoaded', function () {
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
         say($('gMsg'), 'ok', '已导出 <code>posts.json</code>。把它覆盖到仓库的 <code>data/posts.json</code>，然后 commit + push。');
+    }
+
+    /* 直接写进本地仓库里的 data/posts.json（File System Access API） */
+    function saveLocal() {
+        if (!posts.length) { say($('gMsg'), 'err', '列表是空的，先保存至少一篇。'); return; }
+        var txt = JSON.stringify(payload(), null, 2) + '\n';
+
+        function fallback() {
+            var blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'posts.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+            say($('gMsg'), 'info', '这个浏览器不支持直接写入，已下载 <code>posts.json</code>：把它拖进仓库的 <code>data/</code> 覆盖同名文件即可。');
+        }
+
+        if (!window.showSaveFilePicker) { fallback(); return; }
+
+        function write(handle) {
+            return handle.createWritable()
+                .then(function (w) {
+                    return w.write(txt).then(function () { return w.close(); });
+                })
+                .then(function () {
+                    fileHandle = handle;
+                    say($('gMsg'), 'ok',
+                        '已写入 <b>' + esc(handle.name) + '</b>。' +
+                        '打开 GitHub Desktop，确认 <code>data/posts.json</code> 的差异，然后 commit + push。');
+                });
+        }
+
+        if (fileHandle) {
+            write(fileHandle).catch(function () {
+                fileHandle = null;
+                saveLocal();
+            });
+            return;
+        }
+
+        window.showSaveFilePicker({
+            suggestedName: 'posts.json',
+            types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+        }).then(write).catch(function (e) {
+            if (e && e.name === 'AbortError') { return; }
+            fallback();
+        });
     }
 
     /* ---------------- GitHub ---------------- */
@@ -569,7 +748,17 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(function (json) {
                 var data = JSON.parse(b64decode(json.content));
                 posts = (data && data.posts) || [];
-                posts.forEach(function (p) { if (!p.category) { p.category = '其它'; } });
+                posts.forEach(function (p) {
+                    if (!p.category) { p.category = '其它'; }
+                    p.series = p.series || '';
+                });
+                series = normalizeSeries(data && data.series);
+                posts.forEach(function (p) {
+                    if (p.series && !series.some(function (s) { return s.name === p.series; })) {
+                        series.push({ name: p.series, intro: '' });
+                    }
+                });
+                renderSeries();
                 renderList();
                 say($('gMsg'), 'ok', '已读取线上 ' + posts.length + ' 篇（sha ' + String(json.sha).slice(0, 7) + '）。');
             })
@@ -581,7 +770,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!token) { say($('gMsg'), 'err', '先填 GitHub Token。'); return; }
         if (!posts.length) { say($('gMsg'), 'err', '列表是空的，先保存至少一篇。'); return; }
         var api = ghApi();
-        var body = JSON.stringify({ site: 'azlh', updated: today(), posts: posts }, null, 2);
+        var body = JSON.stringify(payload(), null, 2);
 
         say($('gMsg'), 'info', '正在获取文件版本…');
         fetch(api.url + '?ref=' + encodeURIComponent(api.branch), { headers: ghHeaders(token), cache: 'no-store' })
@@ -696,6 +885,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     $('btnExport').addEventListener('click', download);
+    $('btnLocal').addEventListener('click', saveLocal);
     $('btnPull').addEventListener('click', pull);
     $('btnPush').addEventListener('click', push);
     $('btnForget').addEventListener('click', function () {
@@ -704,9 +894,64 @@ document.addEventListener('DOMContentLoaded', function () {
         say($('gMsg'), 'info', '已清除本机保存的 Token。');
     });
 
-    ['fTitle', 'fCat', 'fDate', 'fTags', 'fBody'].forEach(function (id) {
+    ['fTitle', 'fCat', 'fSeries', 'fDate', 'fTags', 'fBody'].forEach(function (id) {
         $(id).addEventListener('input', saveDraft);
         $(id).addEventListener('change', saveDraft);
+    });
+
+    /* ---------------- 专题编辑 ---------------- */
+
+    $('btnAddSeries').addEventListener('click', function () {
+        series.push({ name: '', intro: '' });
+        renderSeries();
+        var inputs = $('seriesList2').querySelectorAll('.s-name');
+        var last = inputs[inputs.length - 1];
+        if (last) { last.focus(); }
+    });
+
+    $('seriesList2').addEventListener('input', function (e) {
+        var item = e.target.closest('.series-item');
+        if (!item) { return; }
+        var i = parseInt(item.getAttribute('data-i'), 10);
+        if (!series[i]) { return; }
+        if (e.target.classList.contains('s-intro')) { series[i].intro = e.target.value; }
+    });
+
+    $('seriesList2').addEventListener('change', function (e) {
+        var item = e.target.closest('.series-item');
+        if (!item) { return; }
+        var i = parseInt(item.getAttribute('data-i'), 10);
+        if (!series[i] || !e.target.classList.contains('s-name')) { return; }
+
+        var oldName = series[i].name;
+        var newName = e.target.value.trim();
+        if (newName === oldName) { return; }
+
+        series[i].name = newName;
+        posts.forEach(function (p) { if (p.series === oldName) { p.series = newName; } });
+
+        var keep = (editingId && posts.some(function (p) { return p.id === editingId && p.series === newName; }))
+            ? newName
+            : ($('fSeries').value === oldName ? newName : $('fSeries').value);
+
+        renderSeries();
+        fillSeriesSelect(keep);
+        renderList();
+    });
+
+    $('seriesList2').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-delseries]');
+        if (!btn) { return; }
+        var i = parseInt(btn.getAttribute('data-delseries'), 10);
+        var s = series[i];
+        if (!s) { return; }
+        var n = countIn(s.name);
+        if (!confirm('删除专题「' + (s.name || '未命名') + '」？' + (n ? n + ' 篇文章会变回不归入专题。' : ''))) { return; }
+        posts.forEach(function (p) { if (p.series === s.name) { p.series = ''; } });
+        series.splice(i, 1);
+        renderSeries();
+        renderList();
+        say($('msg'), 'info', '专题已删除。');
     });
 
     /* 初始化 */

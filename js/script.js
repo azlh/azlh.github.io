@@ -119,17 +119,6 @@
 		}, { accY: 0 });
 	}
 
-	/* ---------- 案例图灯箱 ---------- */
-	if ($('.lightbox-image').length) {
-		$('.lightbox-image').fancybox({
-			openEffect: 'fade',
-			closeEffect: 'fade',
-			helpers: {
-				media: {}
-			}
-		});
-	}
-
 	/* ---------- 滚动进入动画 ---------- */
 	if ($('.wow').length) {
 		new WOW({
