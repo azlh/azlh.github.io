@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>随写 | 李华 · 阿左</title>
+<meta name="description" content="李华（阿左）的随写：随笔、分享、写作与其它。想到什么写什么，不定期更新。">
+
+<link href="css/fonts.css" rel="stylesheet">
+<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/blog.css" rel="stylesheet">
+
+<link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+<link rel="icon" href="images/favicon.png" type="image/x-icon">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#faf9f6">
+<script>document.documentElement.className += ' js';</script>
+</head>
+
+<body>
+
+<header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+        <a href="index.html" class="brand">AZLH<small>Journal</small></a>
+        <nav class="topnav">
+            <a href="index.html">主页</a>
+            <a href="index.html#work">项目</a>
+            <a href="index.html#resume">Résumé</a>
+            <a href="blog.html" class="is-active">随写</a>
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="page-head">
+        <div class="container">
+            <div class="eyebrow">Journal · 随写</div>
+            <h1 class="page-title">写点什么，<em>留着</em></h1>
+            <p class="page-lead">
+                想到什么写什么，不追热点，不定期更新。左边的时间不会骗人，右边的内容慢慢变长。
+            </p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs" id="tabs">
+            <button type="button" class="tab is-on" data-cat="全部">全部 <b>0</b></button>
+            <button type="button" class="tab" data-cat="随笔">随笔 <b>0</b></button>
+            <button type="button" class="tab" data-cat="分享">分享 <b>0</b></button>
+            <button type="button" class="tab" data-cat="写作">写作 <b>0</b></button>
+            <button type="button" class="tab" data-cat="其它">其它 <b>0</b></button>
+        </div>
+    </div>
+
+    <div class="list">
+        <div class="container">
+            <div id="postList">
+                <div class="loading">正在加载</div>
+            </div>
+            <noscript>
+                <div class="notice">
+                    <h3>需要开启 JavaScript</h3>
+                    <p>文章列表是读取 <code>data/posts.json</code> 现渲染的，请允许脚本后再刷新。</p>
+                </div>
+            </noscript>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">
+    <div class="container footer-inner">
+        <span>© 2026 李华（阿左）</span>
+        <span><a href="admin.html"><i class="fa-solid fa-lock"></i> 后台</a></span>
+        <a href="index.html">返回主页</a>
+    </div>
+</footer>
+
+<script src="js/blog.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    var bar = document.getElementById('topbar');
+    var onScroll = function(){
+        bar.classList.toggle('is-stuck', window.scrollY > 8);
+    };
+    window.addEventListener('scroll', onScroll, {passive:true});
+    onScroll();
+});
+</script>
+</body>
+</html>

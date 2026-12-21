@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>后台 · 随写 | AZLH</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="css/fonts.css" rel="stylesheet">
+<link href="css/fontawesome-6.min.css" rel="stylesheet">
+<link href="css/blog.css" rel="stylesheet">
+
+<link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+<link rel="icon" href="images/favicon.png" type="image/x-icon">
+
+<style>
+/* ---------------- 后台专用 ---------------- */
+body{ background: #f4f2ed; }
+
+.adm-head{
+	background: #101114;
+	color: #fff;
+	padding: 0;
+}
+.adm-head .container{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	flex-wrap: wrap;
+	height: 76px;
+}
+.adm-brand{
+	display: inline-flex;
+	align-items: baseline;
+	gap: 12px;
+	font-family: var(--font-display);
+	font-size: 16px;
+	font-weight: 600;
+	letter-spacing: .16em;
+}
+.adm-brand small{
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: .3em;
+	text-transform: uppercase;
+	color: rgba(255,255,255,.45);
+}
+.adm-head-right{
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	font-size: 12px;
+	color: rgba(255,255,255,.55);
+}
+.adm-head-right a{ transition: color .3s ease; }
+.adm-head-right a:hover{ color: #fff; }
+
+.adm-wrap{ padding: 34px 0 70px; }
+.adm-grid{
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, .95fr);
+	gap: 22px;
+	align-items: start;
+}
+.panel{
+	background: #fff;
+	border: 1px solid var(--line-soft);
+	border-radius: 14px;
+	padding: 26px 26px 24px;
+}
+.panel + .panel{ margin-top: 22px; }
+.panel-head{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 20px;
+	padding-bottom: 14px;
+	border-bottom: 1px solid var(--line-soft);
+}
+.panel-head h2{
+	font-family: var(--font-display);
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: .1em;
+	color: var(--ink);
+}
+.panel-head span{ font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
+
+.field{ margin-bottom: 16px; }
+.field label{
+	display: block;
+	font-family: var(--font-display);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: .2em;
+	text-transform: uppercase;
+	color: var(--muted);
+	margin-bottom: 8px;
+}
+.field .hint{ font-weight: 400; letter-spacing: .04em; text-transform: none; color: var(--faint); }
+input[type=text], input[type=password], input[type=date], select, textarea{
+	width: 100%;
+	padding: 11px 13px;
+	border: 1px solid var(--line);
+	border-radius: 9px;
+	background: #fdfdfb;
+	color: var(--ink);
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 1.6;
+	transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+textarea{ resize: vertical; min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.85; }
+input:focus, select:focus, textarea:focus{
+	outline: none;
+	border-color: rgba(145,71,255,.55);
+	box-shadow: 0 0 0 3px rgba(145,71,255,.1);
+	background: #fff;
+}
+.row-2{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.btn{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 11px 20px;
+	border-radius: 9px;
+	border: 1.4px solid var(--ink);
+	background: var(--ink);
+	color: #fff;
+	font-size: 13px;
+	letter-spacing: .06em;
+	cursor: pointer;
+	transition: background .3s ease, color .3s ease, border-color .3s ease, transform .2s var(--ease);
+}
+.btn:hover{ transform: translateY(-1px); }
+.btn--ghost{ background: transparent; color: var(--ink); border-color: var(--line); }
+.btn--ghost:hover{ border-color: var(--ink); }
+.btn--violet{ background: var(--violet); border-color: var(--violet); }
+.btn--danger{ background: transparent; border-color: rgba(255,94,126,.4); color: #e0455f; }
+.btn--danger:hover{ background: rgba(255,94,126,.08); }
+.btn:disabled{ opacity: .5; cursor: not-allowed; transform: none; }
+.btn-row{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+
+.msg{
+	margin-top: 14px;
+	font-size: 12.5px;
+	line-height: 1.7;
+	padding: 10px 13px;
+	border-radius: 8px;
+	display: none;
+}
+.msg.is-on{ display: block; }
+.msg.ok{ background: rgba(81,219,195,.12); color: #1c7c6a; }
+.msg.err{ background: rgba(255,94,126,.1); color: #c8324c; }
+.msg.info{ background: rgba(145,71,255,.07); color: #6b32c8; }
+
+/* 列表 */
+.post-item{
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 13px 0;
+	border-bottom: 1px solid var(--line-soft);
+}
+.post-item:last-child{ border-bottom: none; }
+.post-item-body{ flex: 1; min-width: 0; }
+.post-item-title{
+	font-family: var(--font-display);
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ink);
+	line-height: 1.5;
+	word-break: break-word;
+}
+.post-item-meta{
+	margin-top: 4px;
+	font-size: 11px;
+	letter-spacing: .06em;
+	color: var(--faint);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.post-item-meta .chip{ padding: 1px 8px; font-size: 10.5px; }
+.post-item-acts{ display: flex; gap: 6px; flex-shrink: 0; }
+.icon-btn{
+	width: 30px; height: 30px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: transparent;
+	color: var(--muted);
+	font-size: 11.5px;
+	cursor: pointer;
+	transition: all .25s ease;
+}
+.icon-btn:hover{ border-color: var(--ink); color: var(--ink); }
+.icon-btn.del:hover{ border-color: rgba(255,94,126,.5); color: #e0455f; background: rgba(255,94,126,.06); }
+
+.preview{
+	margin-top: 14px;
+	padding: 20px;
+	border: 1px dashed var(--line);
+	border-radius: 10px;
+	background: #fbfaf7;
+	font-size: 14.5px;
+	line-height: 1.95;
+	color: var(--body);
+	display: none;
+}
+.preview.is-on{ display: block; }
+.preview h2{ font-size: 18px; color: var(--ink); margin: 1em 0 .5em; }
+.preview h2:first-child{ margin-top: 0; }
+.preview p{ margin: 0 0 .9em; }
+.preview blockquote{ margin: 1em 0; padding: 10px 14px; border-left: 2px solid var(--violet); background: rgba(145,71,255,.05); }
+.preview ul{ margin: 0 0 .9em 1.1em; }
+.preview img{ margin: 1em 0; border-radius: 8px; }
+
+.empty-line{ font-size: 12.5px; color: var(--faint); padding: 10px 0; }
+
+@media (max-width: 940px){
+	.adm-grid{ grid-template-columns: 1fr; }
+	.row-2{ grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body data-base="">
+
+<header class="adm-head">
+    <div class="container">
+        <div class="adm-brand">AZLH <small>Journal · Admin</small></div>
+        <div class="adm-head-right">
+            <span id="headStatus">未连接</span>
+            <a href="blog.html" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i> 打开随写</a>
+        </div>
+    </div>
+</header>
+
+<main class="adm-wrap">
+    <div class="container">
+        <div class="adm-grid">
+
+            <!-- 左：编辑器 -->
+            <div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 id="editorTitle">写一篇新的</h2>
+                        <span id="editorHint">内容用极简 Markdown</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="fTitle">标题</label>
+                        <input type="text" id="fTitle" placeholder="给这篇文章一个名字">
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="fCat">分类</label>
+                            <select id="fCat">
+                                <option value="随笔">随笔</option>
+                                <option value="分享">分享</option>
+                                <option value="写作">写作</option>
+                                <option value="其它" selected>其它</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="fDate">日期</label>
+                            <input type="date" id="fDate">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="fTags">标签 <span class="hint">用逗号分隔，可留空</span></label>
+                        <input type="text" id="fTags" placeholder="例如：日常, 工具">
+                    </div>
+
+                    <div class="field">
+                        <label for="fBody">正文 <span class="hint">空行分段 · ## 小标题 · &gt; 引用 · - 列表 · **加粗** · ![](图片链接)</span></label>
+                        <textarea id="fBody" rows="16" placeholder="正文第一行会被当成摘要显示在列表里。"></textarea>
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn" id="btnSave"><i class="fa-solid fa-floppy-disk"></i> 保存到列表</button>
+                        <button class="btn btn--ghost" id="btnPreview">预览</button>
+                        <button class="btn btn--ghost" id="btnSample">插入示例</button>
+                        <button class="btn btn--ghost" id="btnReset">清空</button>
+                    </div>
+
+                    <div class="msg" id="msg"></div>
+                    <div class="preview" id="preview"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>发布</h2>
+                        <span>推到 GitHub 后线上立刻生效</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="gRepo">仓库 <span class="hint">owner/repo</span></label>
+                        <input type="text" id="gRepo" value="azlh/azlh.github.io">
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field">
+                            <label for="gBranch">分支</label>
+                            <input type="text" id="gBranch" value="main">
+                        </div>
+                        <div class="field">
+                            <label for="gPath">文件路径</label>
+                            <input type="text" id="gPath" value="data/posts.json">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="gToken">GitHub Token <span class="hint">fine-grained，权限只需 Contents: Read and write</span></label>
+                        <input type="password" id="gToken" placeholder="github_pat_...">
+                    </div>
+
+                    <div class="btn-row">
+                        <button class="btn btn--violet" id="btnPush"><i class="fa-brands fa-github"></i> 推送到 GitHub</button>
+                        <button class="btn btn--ghost" id="btnPull">从线上读取</button>
+                        <button class="btn btn--ghost" id="btnExport"><i class="fa-solid fa-download"></i> 导出 posts.json</button>
+                        <button class="btn btn--ghost" id="btnForget">清除 Token</button>
+                    </div>
+
+                    <div class="msg" id="gMsg"></div>
+                </div>
+            </div>
+
+            <!-- 右：文章列表 -->
+            <div>
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>已有文章</h2>
+                        <span id="listCount">0 篇</span>
+                    </div>
+                    <div id="postList2"><div class="empty-line">正在读取…</div></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<script src="js/blog.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var DATA_URL = 'data/posts.json';
+    var LS_DRAFT = 'azlh_admin_draft';
+    var LS_TOKEN = 'azlh_admin_token';
+
+    var posts = [];
+    var editingId = null;
+
+    function esc(s) { return BlogKit.escapeHtml(s); }
+
+    function say(box, type, text) {
+        box.className = 'msg is-on ' + type;
+        box.innerHTML = text;
+    }
+    function clearMsg(box) { box.className = 'msg'; box.innerHTML = ''; }
+
+    function today() {
+        var d = new Date();
+        var p = function (n) { return (n < 10 ? '0' : '') + n; };
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    }
+
+    /* ---------------- 列表 ---------------- */
+
+    function sortPosts() {
+        posts.sort(function (a, b) {
+            if (a.date === b.date) { return String(b.id).localeCompare(String(a.id)); }
+            return a.date < b.date ? 1 : -1;
+        });
+    }
+
+    function renderList() {
+        var box = $('postList2');
+        $('listCount').textContent = posts.length + ' 篇';
+        $('headStatus').textContent = '共 ' + posts.length + ' 篇';
+        if (!posts.length) {
+            box.innerHTML = '<div class="empty-line">还没有文章，左边写一篇保存吧。</div>';
+            return;
+        }
+        sortPosts();
+        box.innerHTML = posts.map(function (p) {
+            return '<div class="post-item">' +
+                '<div class="post-item-body">' +
+                    '<div class="post-item-title">' + esc(p.title) + '</div>' +
+                    '<div class="post-item-meta">' +
+                        '<span class="chip">' + esc(p.category) + '</span>' +
+                        '<span>' + esc(p.date) + '</span>' +
+                        '<span>' + String(p.body || '').replace(/\s/g, '').length + ' 字</span>' +
+                    '</div>' +
+                '</div>' +
+                '<div class="post-item-acts">' +
+                    '<button class="icon-btn" data-edit="' + esc(p.id) + '" title="编辑"><i class="fa-solid fa-pen"></i></button>' +
+                    '<button class="icon-btn del" data-del="' + esc(p.id) + '" title="删除"><i class="fa-solid fa-trash-can"></i></button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    /* ---------------- 表单 ---------------- */
+
+    function readForm() {
+        return {
+            id: editingId || '',
+            title: $('fTitle').value.trim(),
+            category: $('fCat').value,
+            date: $('fDate').value || today(),
+            tags: $('fTags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean),
+            body: $('fBody').value
+        };
+    }
+
+    function fillForm(p) {
+        editingId = p ? p.id : null;
+        $('fTitle').value = p ? p.title : '';
+        $('fCat').value = p ? p.category : '其它';
+        $('fDate').value = p ? p.date : today();
+        $('fTags').value = p && p.tags ? p.tags.join(', ') : '';
+        $('fBody').value = p ? p.body : '';
+        $('editorTitle').textContent = p ? '编辑中' : '写一篇新的';
+        $('editorHint').textContent = p ? ('ID · ' + p.id) : '内容用极简 Markdown';
+        $('btnSave').innerHTML = p
+            ? '<i class="fa-solid fa-floppy-disk"></i> 更新这篇'
+            : '<i class="fa-solid fa-floppy-disk"></i> 保存到列表';
+        clearMsg($('msg'));
+        $('preview').classList.remove('is-on');
+        saveDraft();
+    }
+
+    function slugify(title) {
+        var s = String(title).toLowerCase()
+            .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+        return s;
+    }
+
+    function newId(title) {
+        var base = slugify(title);
+        if (!base || /[\u4e00-\u9fa5]/.test(base)) {
+            base = 'p' + Date.now().toString(36);
+        }
+        var id = base, n = 2;
+        while (posts.some(function (p) { return p.id === id; })) { id = base + '-' + n++; }
+        return id;
+    }
+
+    function saveDraft() {
+        try {
+            localStorage.setItem(LS_DRAFT, JSON.stringify({
+                editingId: editingId,
+                title: $('fTitle').value,
+                category: $('fCat').value,
+                date: $('fDate').value,
+                tags: $('fTags').value,
+                body: $('fBody').value
+            }));
+        } catch (e) {}
+    }
+
+    function restoreDraft() {
+        try {
+            var d = JSON.parse(localStorage.getItem(LS_DRAFT) || 'null');
+            if (!d || !(d.title || d.body)) { return; }
+            editingId = d.editingId || null;
+            $('fTitle').value = d.title || '';
+            $('fCat').value = d.category || '其它';
+            $('fDate').value = d.date || today();
+            $('fTags').value = d.tags || '';
+            $('fBody').value = d.body || '';
+            if (editingId) {
+                var p = posts.filter(function (x) { return x.id === editingId; })[0];
+                if (p) { fillForm(p); }
+            }
+        } catch (e) {}
+    }
+
+    /* ---------------- 数据 ---------------- */
+
+    function loadLocal() {
+        return fetch(DATA_URL + '?v=' + Date.now(), { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+            .then(function (data) {
+                posts = (data && data.posts) || [];
+                posts.forEach(function (p) { if (!p.category) { p.category = '其它'; } });
+                renderList();
+                return true;
+            })
+            .catch(function (e) {
+                $('postList2').innerHTML = '<div class="empty-line">读取 data/posts.json 失败：' +
+                    esc(e.message) + '<br>（本地请用 preview.bat 起服务，或点「从线上读取」）</div>';
+                return false;
+            });
+    }
+
+    function download() {
+        var payload = { site: 'azlh', updated: today(), posts: posts };
+        var txt = JSON.stringify(payload, null, 2);
+        var blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'posts.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+        say($('gMsg'), 'ok', '已导出 <code>posts.json</code>。把它覆盖到仓库的 <code>data/posts.json</code>，然后 commit + push。');
+    }
+
+    /* ---------------- GitHub ---------------- */
+
+    function ghHeaders(token) {
+        return {
+            'Authorization': 'Bearer ' + token,
+            'Accept': 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28'
+        };
+    }
+
+    function b64encode(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) { bin += String.fromCharCode(bytes[i]); }
+        return btoa(bin);
+    }
+    function b64decode(b64) {
+        var bin = atob(String(b64).replace(/\s/g, ''));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+        return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function ghApi(path) {
+        var repo = $('gRepo').value.trim();
+        var branch = $('gBranch').value.trim() || 'main';
+        var file = $('gPath').value.trim() || 'data/posts.json';
+        return {
+            url: 'https://api.github.com/repos/' + repo + '/contents/' + file,
+            branch: branch,
+            repo: repo,
+            file: file
+        };
+    }
+
+    function pull() {
+        var token = $('gToken').value.trim();
+        if (!token) { say($('gMsg'), 'err', '先填 GitHub Token。'); return; }
+        var api = ghApi();
+        say($('gMsg'), 'info', '正在读取线上文件…');
+        fetch(api.url + '?ref=' + encodeURIComponent(api.branch), { headers: ghHeaders(token), cache: 'no-store' })
+            .then(function (r) {
+                if (!r.ok) { throw new Error('HTTP ' + r.status + (r.status === 404 ? '（路径或分支不对）' : r.status === 401 ? '（Token 无效）' : '')); }
+                return r.json();
+            })
+            .then(function (json) {
+                var data = JSON.parse(b64decode(json.content));
+                posts = (data && data.posts) || [];
+                posts.forEach(function (p) { if (!p.category) { p.category = '其它'; } });
+                renderList();
+                say($('gMsg'), 'ok', '已读取线上 ' + posts.length + ' 篇（sha ' + String(json.sha).slice(0, 7) + '）。');
+            })
+            .catch(function (e) { say($('gMsg'), 'err', '读取失败：' + esc(e.message)); });
+    }
+
+    function push() {
+        var token = $('gToken').value.trim();
+        if (!token) { say($('gMsg'), 'err', '先填 GitHub Token。'); return; }
+        if (!posts.length) { say($('gMsg'), 'err', '列表是空的，先保存至少一篇。'); return; }
+        var api = ghApi();
+        var body = JSON.stringify({ site: 'azlh', updated: today(), posts: posts }, null, 2);
+
+        say($('gMsg'), 'info', '正在获取文件版本…');
+        fetch(api.url + '?ref=' + encodeURIComponent(api.branch), { headers: ghHeaders(token), cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (json) {
+                var payload = {
+                    message: 'content: 更新随写（' + posts.length + ' 篇）',
+                    content: b64encode(body),
+                    branch: api.branch
+                };
+                if (json && json.sha) { payload.sha = json.sha; }
+                say($('gMsg'), 'info', '正在提交…');
+                return fetch(api.url, {
+                    method: 'PUT',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, ghHeaders(token)),
+                    body: JSON.stringify(payload)
+                });
+            })
+            .then(function (r) {
+                if (!r.ok) { return r.json().then(function (j) { throw new Error('HTTP ' + r.status + ' ' + (j.message || '')); }); }
+                return r.json();
+            })
+            .then(function (json) {
+                say($('gMsg'), 'ok',
+                    '推送成功：' + esc(json.commit.sha.slice(0, 7)) +
+                    '。GitHub Pages 通常 30–60 秒后生效，' +
+                    '<a href="https://' + esc(api.repo.split('/')[0]) + '.github.io/' + esc(api.file) + '" target="_blank" rel="noopener">查看文件</a>');
+            })
+            .catch(function (e) { say($('gMsg'), 'err', '推送失败：' + esc(e.message)); });
+    }
+
+    /* ---------------- 事件 ---------------- */
+
+    $('btnSave').addEventListener('click', function () {
+        var f = readForm();
+        if (!f.title) { say($('msg'), 'err', '标题不能为空。'); $('fTitle').focus(); return; }
+        if (!f.body.trim()) { say($('msg'), 'err', '正文不能为空。'); $('fBody').focus(); return; }
+
+        if (editingId) {
+            for (var i = 0; i < posts.length; i++) {
+                if (posts[i].id === editingId) {
+                    posts[i] = Object.assign({}, posts[i], f, { id: editingId });
+                    break;
+                }
+            }
+            say($('msg'), 'ok', '已更新《' + esc(f.title) + '》。');
+        } else {
+            f.id = newId(f.title);
+            posts.push(f);
+            editingId = f.id;
+            say($('msg'), 'ok', '已加入列表（' + posts.length + ' 篇）。别忘了右上「推送到 GitHub」或导出文件。');
+        }
+        renderList();
+        fillForm(posts.filter(function (p) { return p.id === editingId; })[0]);
+        say($('msg'), 'ok', '已保存。可以继续改，或者去右边看看列表。');
+    });
+
+    $('btnPreview').addEventListener('click', function () {
+        var box = $('preview');
+        box.innerHTML = BlogKit.renderMarkdown($('fBody').value || '');
+        box.classList.add('is-on');
+    });
+
+    $('btnSample').addEventListener('click', function () {
+        if ($('fBody').value.trim() && !confirm('会覆盖当前正文，确定吗？')) { return; }
+        $('fTitle').value = $('fTitle').value || '示例：一篇文章应该长什么样';
+        $('fBody').value = [
+            '这是正文第一行，它会作为摘要在列表里显示，太长会自动截断并补上省略号。',
+            '',
+            '## 小标题',
+            '',
+            '空行分段。行内可以 **加粗**、`代码`、[链接](https://github.com/azlh)。',
+            '',
+            '> 引用写在行首用一个大于号。',
+            '',
+            '- 列表项一',
+            '- 列表项二',
+            '',
+            '![图片说明](images/resource/blog-1.jpg)',
+            '',
+            '---',
+            '',
+            '分隔线以上就是全部语法，够用了。'
+        ].join('\n');
+        say($('msg'), 'info', '示例已插入，点「预览」看看效果。');
+        saveDraft();
+    });
+
+    $('btnReset').addEventListener('click', function () {
+        if (!confirm('清空表单新写一篇？列表里的文章不会删。')) { return; }
+        fillForm(null);
+        $('fDate').value = today();
+        localStorage.removeItem(LS_DRAFT);
+    });
+
+    $('postList2').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-edit],[data-del]');
+        if (!btn) { return; }
+        var id = btn.getAttribute('data-edit') || btn.getAttribute('data-del');
+        var p = posts.filter(function (x) { return x.id === id; })[0];
+        if (!p) { return; }
+        if (btn.hasAttribute('data-edit')) {
+            fillForm(p);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            if (!confirm('删除《' + p.title + '》？')) { return; }
+            posts = posts.filter(function (x) { return x.id !== id; });
+            if (editingId === id) { fillForm(null); }
+            renderList();
+            say($('gMsg'), 'info', '已从列表删除，记得推送或导出后才会同步到线上。');
+        }
+    });
+
+    $('btnExport').addEventListener('click', download);
+    $('btnPull').addEventListener('click', pull);
+    $('btnPush').addEventListener('click', push);
+    $('btnForget').addEventListener('click', function () {
+        localStorage.removeItem(LS_TOKEN);
+        $('gToken').value = '';
+        say($('gMsg'), 'info', '已清除本机保存的 Token。');
+    });
+
+    ['fTitle', 'fCat', 'fDate', 'fTags', 'fBody'].forEach(function (id) {
+        $(id).addEventListener('input', saveDraft);
+        $(id).addEventListener('change', saveDraft);
+    });
+
+    /* 初始化 */
+    var saved = localStorage.getItem(LS_TOKEN);
+    if (saved) { $('gToken').value = saved; }
+    $('gToken').addEventListener('change', function () {
+        if (this.value.trim()) { localStorage.setItem(LS_TOKEN, this.value.trim()); }
+    });
+
+    $('fDate').value = today();
+    loadLocal().then(function () { restoreDraft(); });
+});
+</script>
+</body>
+</html>
