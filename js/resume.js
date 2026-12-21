@@ -167,6 +167,129 @@
 		sections.forEach(function (sec) { navObserver.observe(sec); });
 	}
 
+	/* ---------------- Hero：动态别名（打字效果） ---------------- */
+	var aliasText = document.getElementById('aliasText');
+
+	if (aliasText) {
+		var aliasWords = ['一介凡人.', '有趣灵魂.', '写写画画.'];
+		var wIdx = 0;
+		var chIdx = 0;
+		var deleting = false;
+
+		var typeStep = function () {
+			var word = aliasWords[wIdx];
+
+			if (!deleting) {
+				chIdx += 1;
+				aliasText.textContent = word.slice(0, chIdx);
+				if (chIdx >= word.length) {
+					deleting = true;
+					return window.setTimeout(typeStep, 1900);
+				}
+				return window.setTimeout(typeStep, 135);
+			}
+
+			chIdx -= 1;
+			aliasText.textContent = word.slice(0, chIdx);
+			if (chIdx <= 0) {
+				deleting = false;
+				wIdx = (wIdx + 1) % aliasWords.length;
+				return window.setTimeout(typeStep, 380);
+			}
+			return window.setTimeout(typeStep, 55);
+		};
+
+		aliasText.textContent = '';
+		window.setTimeout(typeStep, 800);
+	}
+
+	/* ---------------- Hero：柔光跟随 + 滚动淡出 ---------------- */
+	var hero = document.querySelector('.hero');
+	var heroInner = document.querySelector('.hero-inner');
+
+	if (hero && window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+		hero.addEventListener('mousemove', function (e) {
+			var r = hero.getBoundingClientRect();
+			hero.style.setProperty('--hx', ((e.clientX - r.left) / r.width * 100).toFixed(2) + '%');
+			hero.style.setProperty('--hy', ((e.clientY - r.top) / r.height * 100).toFixed(2) + '%');
+			hero.classList.add('is-live');
+		});
+	}
+
+	if (heroInner && !reduceMotion) {
+		var heroFade = function () {
+			var y = window.pageYOffset || document.documentElement.scrollTop;
+			var h = window.innerHeight || 1;
+			if (y > h * 1.15) { return; }
+			heroInner.style.transform = 'translate3d(0,' + (-y * 0.07).toFixed(1) + 'px,0)';
+			heroInner.style.opacity = (1 - (y / (h * 0.85)) * 0.8).toFixed(3);
+		};
+		window.addEventListener('scroll', heroFade, { passive: true });
+		heroFade();
+	}
+
+	/* ---------------- 履历折叠 ---------------- */
+	Array.prototype.forEach.call(document.querySelectorAll('.tmore-btn'), function (btn) {
+		var target = document.getElementById(btn.getAttribute('data-more'));
+		var label = btn.querySelector('.tmore-txt');
+		if (!target || !label) { return; }
+
+		var openLabel = label.textContent.trim();
+
+		btn.addEventListener('click', function () {
+			var open = target.classList.toggle('is-open');
+			btn.classList.toggle('is-open', open);
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			label.textContent = open ? '收起' : openLabel;
+		});
+	});
+
+	/* ---------------- 能力卡：光标柔光 ---------------- */
+	if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+		Array.prototype.forEach.call(document.querySelectorAll('.mcard'), function (card) {
+			card.addEventListener('mousemove', function (e) {
+				var r = card.getBoundingClientRect();
+				card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(2) + '%');
+				card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(2) + '%');
+			});
+		});
+	}
+
+	/* ---------------- 数字带：悬停复跳 ---------------- */
+	Array.prototype.forEach.call(document.querySelectorAll('.fig'), function (fig) {
+		var num = fig.querySelector('.num');
+		if (!num) { return; }
+
+		var stamp = 0;
+
+		fig.addEventListener('mouseenter', function () {
+			var target = parseFloat(num.getAttribute('data-count')) || 0;
+			var id = ++stamp;
+
+			fig.classList.remove('is-hit');
+			void fig.offsetWidth;
+			fig.classList.add('is-hit');
+
+			var duration = 640;
+			var started = performance.now();
+
+			var run = function () {
+				if (id !== stamp) { return; }
+				var p = Math.min((performance.now() - started) / duration, 1);
+				var eased = 1 - Math.pow(1 - p, 3);
+				num.textContent = Math.round(target * eased);
+				if (p < 1) {
+					window.setTimeout(run, 16);
+				} else {
+					num.textContent = target;
+				}
+			};
+
+			num.textContent = '0';
+			window.setTimeout(run, 16);
+		});
+	});
+
 	/* ---------------- 打印 ---------------- */
 	var printBtn = document.getElementById('printBtn');
 	if (printBtn) {

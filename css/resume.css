@@ -1103,6 +1103,254 @@ button{ font-family: inherit; }
 	border-color: var(--ink);
 }
 
+/* ============================ 交互增强 ============================ */
+
+html{ scroll-padding-top: 92px; }
+
+/* --- Hero：动态别名（复刻主页打字文本） --- */
+.hero-alias{
+	display: inline-flex;
+	align-items: center;
+	gap: .14em;
+	margin-left: 12px;
+	font-size: .3em;
+	font-weight: 400;
+	letter-spacing: .05em;
+	color: rgba(255,255,255,.55);
+	white-space: nowrap;
+	transition: color .6s ease;
+}
+.hero-name:hover .hero-alias{ color: rgba(255,255,255,.95); }
+.alias-text{
+	background: linear-gradient(100deg, #fff 24%, rgba(255,255,255,.6));
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+.alias-caret{
+	display: inline-block;
+	width: 2px;
+	height: .84em;
+	margin-left: .1em;
+	background: var(--rose);
+	animation: caretBlink 1.05s steps(1) infinite;
+}
+@keyframes caretBlink{
+	0%, 46%{ opacity: 1; }
+	46.01%, 100%{ opacity: 0; }
+}
+
+/* --- Hero：主张文本 hover 提亮 + 微放大 --- */
+.hero-lead{
+	max-width: 690px;
+	letter-spacing: .055em;
+	line-height: 2.12;
+	color: rgba(255,255,255,.52);
+}
+.lead-inner{
+	display: block;
+	transform-origin: left center;
+	transition: color .65s var(--ease), transform .8s var(--ease);
+}
+.hero-lead:hover .lead-inner{
+	color: rgba(255,255,255,.97);
+	transform: scale(1.02);
+}
+.hero-lead em{
+	color: rgba(255,255,255,.78);
+	border-bottom-color: rgba(255,255,255,.22);
+	transition: color .65s var(--ease), border-color .65s var(--ease);
+}
+.hero-lead:hover em{
+	color: #fff;
+	border-bottom-color: rgba(255,255,255,.62);
+}
+
+/* --- Hero：跟随鼠标的柔光 + 滚动淡出 --- */
+.hero::after{
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	background: radial-gradient(520px circle at var(--hx, 72%) var(--hy, 26%), rgba(145,71,255,.16), transparent 62%);
+	opacity: 0;
+	transition: opacity .9s ease;
+}
+.hero.is-live::after{ opacity: 1; }
+.hero-inner{ will-change: transform, opacity; }
+
+/* --- 履历：折叠区 --- */
+.tgroup > .titem{ border-bottom: 1px solid var(--line-soft); }
+
+.tmore{
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition: grid-template-rows .7s var(--ease), opacity .45s ease;
+}
+.tmore-inner{
+	overflow: hidden;
+	min-height: 0;
+}
+.tmore.is-open{
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+.tmore-btn{
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 26px;
+	padding: 12px 22px 12px 20px;
+	border: 1px solid var(--line);
+	border-radius: 100px;
+	background: rgba(255,255,255,.66);
+	font-family: inherit;
+	font-size: 12.5px;
+	letter-spacing: .16em;
+	color: var(--ink-2);
+	cursor: pointer;
+	transition: transform .45s var(--ease), border-color .45s ease, box-shadow .45s ease, background .45s ease, color .45s ease;
+}
+.tmore-btn b{
+	font-family: var(--font-display);
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	color: var(--faint);
+	transition: color .45s ease;
+}
+.tmore-btn i{
+	font-size: 10px;
+	color: var(--violet);
+	transition: transform .5s var(--ease);
+}
+.tmore-btn:hover{
+	border-color: var(--ink);
+	color: var(--ink);
+	background: #fff;
+	transform: translateY(-2px);
+	box-shadow: 0 12px 30px rgba(16,17,20,.08);
+}
+.tmore-btn:hover b{ color: var(--ink-2); }
+.tmore-btn.is-open i{ transform: rotate(135deg); }
+.tmore-btn.is-open b{ display: none; }
+
+/* 角色行的小标签 */
+.titem-role .tag{
+	display: inline-block;
+	margin-left: 12px;
+	padding: 2px 10px;
+	border: 1px solid rgba(16,17,20,.14);
+	border-radius: 100px;
+	font-family: var(--font-sans);
+	font-size: 10.5px;
+	font-weight: 500;
+	letter-spacing: .1em;
+	color: var(--muted);
+	vertical-align: 3px;
+}
+
+/* --- 能力卡：光标跟随的柔光 --- */
+.mcard{ --mx: 50%; --my: 0%; }
+.mcard::before{
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: radial-gradient(340px circle at var(--mx) var(--my), rgba(145,71,255,.13), transparent 62%);
+	opacity: 0;
+	transition: opacity .55s ease;
+	pointer-events: none;
+}
+.mcard:hover::before{ opacity: 1; }
+
+/* --- 数字/引言/案例的轻交互 --- */
+.fig{ transition: transform .55s var(--ease); }
+.fig:hover{ transform: translateY(-5px); }
+.fig-label{ transition: color .5s ease; }
+.fig:hover .fig-label{ color: rgba(255,255,255,.92); }
+
+.quote p{ transition: color .6s ease; }
+.quote:hover p{ color: var(--ink); }
+
+.wcard-cap{ transition: transform .55s var(--ease); }
+.wcard:hover .wcard-cap{ transform: translateY(-3px); }
+
+@media (prefers-reduced-motion: reduce){
+	.alias-caret{ animation: none; }
+	.hero-lead:hover .lead-inner{ transform: none; }
+}
+
+/* --- 方法：悬停反色圆角块 --- */
+.mrule{
+	display: flex;
+	flex-direction: column;
+	z-index: 0;
+	--mr-title: var(--ink);
+	--mr-body: var(--muted);
+	--mr-idx: var(--faint);
+	--mr-tick: var(--ink);
+	--mr-fill: transparent;
+	--mr-edge: transparent;
+}
+.mrule::after{
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: -18px -13px -16px;
+	background: var(--mr-fill);
+	border: 1px solid var(--mr-edge);
+	border-radius: 14px;
+	opacity: 0;
+	transform: scale(.97);
+	pointer-events: none;
+	transition: opacity .38s ease, transform .5s var(--ease), background .38s ease, border-color .38s ease;
+}
+.mrule:hover{
+	--mr-title: #fff;
+	--mr-body: rgba(255,255,255,.8);
+	--mr-idx: rgba(255,255,255,.52);
+	--mr-tick: #fff;
+	--mr-fill: var(--ink);
+	--mr-edge: var(--ink);
+}
+.mrule:hover::after{
+	opacity: 1;
+	transform: none;
+}
+.mrule-idx{
+	color: var(--mr-idx);
+	transition: color .38s ease;
+}
+.mrule h4{
+	color: var(--mr-title);
+	transition: color .38s ease;
+}
+.mrule p{
+	color: var(--mr-body);
+	transition: color .38s ease;
+}
+.mrule::before{
+	background: var(--mr-tick);
+	transition: background .38s ease;
+}
+
+/* --- 数字带：悬停时数字复跳 --- */
+.fig.is-hit .fig-num{
+	animation: numHit .62s var(--ease);
+}
+@keyframes numHit{
+	0%{ transform: none; }
+	32%{ transform: translateY(-7px) scale(1.06); }
+	100%{ transform: none; }
+}
+
+@media (max-width: 900px){
+	.mrule::after{ inset: -14px -12px; }
+}
+
 /* ============================ 响应式 ============================ */
 
 @media (max-width: 1080px){
