@@ -1,63 +1,47 @@
 /*! vendor-core：字体 + Font Awesome 6 — 自动生成，请勿手改；源清单见 build.ps1 */
 /* ---- css/fonts.css ---- */
-/* 本地自托管字体（原 Google Fonts：Poppins / Work Sans，仅 latin 子集） */
+/* 本地自托管字体（Poppins / Work Sans，均已按站点实际用字做过子集化）
+   Work Sans 原本 400/500/700 三个文件内容完全相同（都是 wght 100–900 的可变字体），
+   现合并为一个 worksans-var.woff2，用 font-weight 区间声明，少下载两份。 */
+
 @font-face {
   font-family: 'Poppins';
   font-style: normal; font-display: swap;
   font-weight: 400;
   src: url('../fonts/poppins/poppins-400.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal; font-display: swap;
   font-weight: 500;
   src: url('../fonts/poppins/poppins-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal; font-display: swap;
   font-weight: 600;
   src: url('../fonts/poppins/poppins-600.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal; font-display: swap;
   font-weight: 700;
   src: url('../fonts/poppins/poppins-700.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
   font-family: 'Poppins';
   font-style: normal; font-display: swap;
   font-weight: 800;
   src: url('../fonts/poppins/poppins-800.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Work Sans';
-  font-style: normal; font-display: swap;
-  font-weight: 400;
-  src: url('../fonts/worksans/worksans-400.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Work Sans';
-  font-style: normal; font-display: swap;
-  font-weight: 500;
-  src: url('../fonts/worksans/worksans-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Work Sans';
-  font-style: normal; font-display: swap;
-  font-weight: 700;
-  src: url('../fonts/worksans/worksans-700.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Work Sans：单一可变字体，覆盖 100–900 全部字重 */
+@font-face {
+  font-family: 'Work Sans';
+  font-style: normal; font-display: swap;
+  font-weight: 100 900;
+  src: url('../fonts/worksans/worksans-var.woff2') format('woff2');
+}
 /* ---- css/fontawesome-6.min.css ---- */
 /*!
  * Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com
