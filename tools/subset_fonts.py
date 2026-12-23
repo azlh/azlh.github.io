@@ -89,9 +89,12 @@ def backup(path: Path):
 def subset_font(path: Path, unicodes: str, label: str, layout_features: str = "*"):
     before = path.stat().st_size
     backup(path)
+    # 始终从最初的原件切，否则重复运行只会越切越小、新加的图标永远进不来
+    origin = BACKUP / path.relative_to(ROOT)
+    src = origin if origin.exists() else path
     tmp = path.with_suffix(path.suffix + ".tmp")
     args = [
-        str(path),
+        str(src),
         f"--unicodes={unicodes}",
         "--flavor=woff2",
         "--desubroutinize",

@@ -45,25 +45,169 @@
 		return m[1] + '.' + m[2] + '.' + m[3];
 	}
 
+	/* ---------------- 正文格式：Markdown 与 HTML 两种 ---------------- */
+
+	var ALLOWED_TAGS = {
+		P: 1, BR: 1, STRONG: 1, B: 1, EM: 1, I: 1, U: 1, S: 1, DEL: 1, MARK: 1, SMALL: 1, SUB: 1, SUP: 1,
+		SPAN: 1, A: 1, FIGURE: 1, FIGCAPTION: 1, IMG: 1, IFRAME: 1, HR: 1,
+		H2: 1, H3: 1, H4: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, PRE: 1, CODE: 1,
+		TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1
+	};
+
+	var ALLOWED_ATTR = {
+		A: ['href', 'title', 'target', 'rel'],
+		IMG: ['src', 'alt', 'title', 'width', 'height', 'loading'],
+		IFRAME: ['src', 'width', 'height', 'frameborder', 'allow', 'allowfullscreen', 'title', 'scrolling', 'loading'],
+		TD: ['colspan', 'rowspan'],
+		TH: ['colspan', 'rowspan']
+	};
+
+	/* 允许外链的播放器域名（音乐 / 视频嵌入）：只认这些，其余 iframe 一律丢弃 */
+	var EMBED_HOSTS = ['music.163.com', 'y.music.163.com', 'y.qq.com', 'i.y.qq.com',
+		'player.bilibili.com', 'www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com',
+		'player.vimeo.com', 'v.qq.com'];
+
+	function hostAllowed(host) {
+		host = String(host || '').toLowerCase().replace(/\.$/, '');
+		for (var i = 0; i < EMBED_HOSTS.length; i++) {
+			var h = EMBED_HOSTS[i];
+			if (host === h || host.slice(-(h.length + 1)) === '.' + h) { return true; }
+		}
+		return false;
+	}
+
+	/* 播放器 iframe：只留白名单域名 + https，尺寸只认纯数字 */
+	function cleanIframe(node) {
+		var raw = String(node.getAttribute('src') || '').trim();
+		if (!raw) { return []; }
+		if (raw.indexOf('//') === 0) { raw = 'https:' + raw; }
+		var url;
+		try { url = new URL(raw, location.href); } catch (e) { return []; }
+		if (url.protocol !== 'https:' && url.protocol !== 'http:') { return []; }
+		if (!hostAllowed(url.hostname)) { return []; }
+		if (url.protocol === 'http:') { url.protocol = 'https:'; }   /* https 页面里 http 播放器会被浏览器拦掉 */
+
+		var out = document.createElement('iframe');
+		out.setAttribute('src', url.href);
+		out.setAttribute('loading', 'lazy');
+		out.setAttribute('frameborder', node.getAttribute('frameborder') === '1' ? '1' : '0');
+		['width', 'height', 'allow', 'title', 'scrolling'].forEach(function (name) {
+			var v = node.getAttribute(name);
+			if (v == null || v === '') { return; }
+			if ((name === 'width' || name === 'height') && !/^\d{1,4}$/.test(String(v).trim())) { return; }
+			out.setAttribute(name, String(v).trim());
+		});
+		if (node.hasAttribute('allowfullscreen')) { out.setAttribute('allowfullscreen', ''); }
+		return [out];
+	}
+
+	var ALLOWED_STYLE = ['color', 'background-color', 'font-size', 'font-weight',
+		'font-style', 'text-decoration', 'text-align', 'line-height', 'letter-spacing'];
+
+	function sanitizeStyle(el) {
+		var raw = el.getAttribute('style');
+		if (!raw) { return; }
+		var keep = [];
+		raw.split(';').forEach(function (decl) {
+			var i = decl.indexOf(':');
+			if (i < 0) { return; }
+			var key = decl.slice(0, i).trim().toLowerCase();
+			var val = decl.slice(i + 1).trim();
+			if (ALLOWED_STYLE.indexOf(key) === -1) { return; }
+			if (/expression|javascript:|url\s*\(/i.test(val)) { return; }
+			keep.push(key + ':' + val);
+		});
+		if (keep.length) { el.setAttribute('style', keep.join(';')); }
+		else { el.removeAttribute('style'); }
+	}
+
+	function cleanNode(node) {
+		if (node.nodeType === 3) { return [document.createTextNode(node.nodeValue)]; }
+		if (node.nodeType !== 1) { return []; }
+
+		var tag = node.tagName;
+
+		/* 脚本 / 样式这类标签连内容一起丢掉，不要变成可见文字 */
+		if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') { return []; }
+
+		/* 外链播放器单独处理：白名单域名才放行 */
+		if (tag === 'IFRAME') { return cleanIframe(node); }
+
+		var kids = [];
+		Array.prototype.forEach.call(node.childNodes, function (c) {
+			kids = kids.concat(cleanNode(c));
+		});
+
+		if (!ALLOWED_TAGS[tag]) { return kids; }          /* 不认识的标签只留内容 */
+
+		/* data: 图片会把 JSON 撑爆，直接丢掉 */
+		if (tag === 'IMG' && /^\s*data:/i.test(node.getAttribute('src') || '')) { return []; }
+
+		var out = document.createElement(tag);
+		var allow = ALLOWED_ATTR[tag] || [];
+		Array.prototype.forEach.call(node.attributes, function (a) {
+			var name = a.name.toLowerCase();
+			if (name === 'style') { out.setAttribute('style', a.value); return; }   /* 具体属性由 sanitizeStyle 过滤 */
+			if (allow.indexOf(name) === -1) { return; }
+			if (/^(href|src)$/.test(name) && /^\s*(javascript|vbscript|data:text\/html)/i.test(a.value)) { return; }
+			out.setAttribute(name, a.value);
+		});
+		sanitizeStyle(out);
+		if (tag === 'IMG' && !out.getAttribute('loading')) { out.setAttribute('loading', 'lazy'); }
+		if (tag === 'A' && out.getAttribute('href') && !out.getAttribute('rel')) {
+			out.setAttribute('rel', 'noopener');
+		}
+		kids.forEach(function (k) { out.appendChild(k); });
+		return [out];
+	}
+
+	/* 白名单消毒：后台富文本 / 源码模式保存前都会过一遍 */
+	function sanitizeHtml(html) {
+		var src = String(html == null ? '' : html);
+		if (!src) { return ''; }
+		var tpl = document.createElement('template');   /* template 里的内容不会执行、不会加载 */
+		tpl.innerHTML = src;
+		var out = document.createElement('div');
+		Array.prototype.forEach.call(tpl.content.childNodes, function (n) {
+			cleanNode(n).forEach(function (k) { out.appendChild(k); });
+		});
+		return out.innerHTML;
+	}
+
+	/* 把正文转成纯文字（用于摘要、字数、阅读时长） */
+	function toText(body) {
+		var s = String(body == null ? '' : body).replace(/\r/g, '');
+		if (/<\/?[a-z][\s\S]*>/i.test(s)) {
+			s = s
+				.replace(/<\s*br\s*\/?>/gi, '\n')
+				.replace(/<\s*\/(p|div|li|h[1-6]|blockquote|figure|figcaption|tr|pre)\s*>/gi, '\n')
+				.replace(/<\s*hr\s*\/?>/gi, '\n');
+			var tpl = document.createElement('template');
+			tpl.innerHTML = s;
+			s = tpl.content.textContent || '';
+		}
+		return s;
+	}
+
 	function readingTime(body) {
-		var n = String(body || '').replace(/\s/g, '').length;
+		var n = toText(body).replace(/\s/g, '').length;
 		return Math.max(1, Math.round(n / 380)) + ' 分钟';
 	}
 
 	/* 取正文第一行纯文字，末尾补省略号 */
 	function excerpt(body, max) {
 		max = max || 88;
-		var lines = String(body || '')
-			.replace(/\r/g, '')
-			.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-			.replace(/^#{1,6}\s+/gm, '')
-			.replace(/^>\s?/gm, '')
-			.replace(/^[-*+]\s+/gm, '')
-			.replace(/```[\s\S]*?```/g, '')
-			.split('\n');
+		var text = toText(body).replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+		var lines = text.split('\n');
 		var line = '';
 		for (var i = 0; i < lines.length; i++) {
-			var t = lines[i].trim();
+			var t = lines[i]
+				.replace(/^#{1,6}\s+/, '')
+				.replace(/^>\s?/, '')
+				.replace(/^[-*+]\s+/, '')
+				.replace(/^\d+[.)]\s+/, '')
+				.replace(/```/g, '')
+				.trim();
 			if (t) { line = t; break; }
 		}
 		line = line.replace(/[*_`~]/g, '').replace(/\s+/g, ' ').trim();
@@ -161,6 +305,14 @@
 		});
 		closeList();
 		return out.join('\n');
+	}
+
+	/* 正文渲染：format==='html' 走 HTML（消毒后直出），否则按 Markdown 解析。
+	   旧文章没有 format 字段，一律当 Markdown，完全兼容。 */
+	function renderBody(p) {
+		if (!p) { return ''; }
+		if (p.format === 'html') { return sanitizeHtml(p.body); }
+		return renderMarkdown(p.body);
 	}
 
 	/* ---------------------------- 数据 ---------------------------- */
@@ -503,7 +655,7 @@
 					(tags ? '<span class="dot"></span>' + tags : '') +
 				'</div>' +
 			'</div>' +
-			'<div class="article-body" id="articleBody">' + renderMarkdown(p.body) + '</div>';
+			'<div class="article-body" id="articleBody">' + renderBody(p) + '</div>';
 
 		/* 上下篇：同一专题里优先串起来 */
 		var sameSeries = p.series
@@ -585,6 +737,9 @@
 		fetchData: fetchData,
 		fetchPosts: function () { return fetchData().then(function (d) { return d.posts; }); },
 		renderMarkdown: renderMarkdown,
+		renderBody: renderBody,
+		sanitizeHtml: sanitizeHtml,
+		toText: toText,
 		excerpt: excerpt,
 		escapeHtml: escapeHtml,
 		normalizeDate: normalizeDate,

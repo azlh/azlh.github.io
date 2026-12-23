@@ -227,6 +227,43 @@ input:focus, select:focus, textarea:focus{
 .btn--local{ background: #fff; color: var(--ink); border-color: rgba(145,71,255,.55); }
 .btn--local:hover{ background: rgba(145,71,255,.06); border-color: var(--violet); }
 
+/* 本地仓库连接状态 */
+.local-row{
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 4px 9px;
+	align-items: start;
+	margin-top: 14px;
+	padding: 11px 13px;
+	border: 1px solid var(--line-soft);
+	border-radius: 12px;
+	background: #fbfaf7;
+	font-size: 12.5px;
+	line-height: 1.65;
+	color: var(--muted);
+}
+.local-row b{ color: var(--ink); font-weight: 600; }
+.local-row code{ font-size: 12px; padding: 1px 5px; border-radius: 4px; background: #f1eee7; color: #7a4a00; }
+.local-dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--faint); margin-top: 7px; }
+.local-row.is-on{ border-color: rgba(81,219,195,.55); background: #f4fdfa; color: #1b7f6b; }
+.local-row.is-on b{ color: #146a59; }
+.local-row.is-on .local-dot{ background: #2fbf9b; box-shadow: 0 0 0 3px rgba(47,191,155,.16); }
+.local-pick{
+	justify-self: end;
+	align-self: start;
+	border: 0;
+	background: none;
+	padding: 0;
+	font: inherit;
+	line-height: 1.65;
+	color: var(--violet);
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	white-space: nowrap;
+}
+.local-pick:hover{ color: var(--rose); }
+
 /* 专题编辑 */
 .series-item{
 	border: 1px solid var(--line-soft);
@@ -267,9 +304,171 @@ input:focus, select:focus, textarea:focus{
 	color: var(--faint);
 }
 
+/* ---------------- 编辑器 ---------------- */
+.ed{
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: #fdfdfb;
+	overflow: hidden;
+	transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+}
+.ed:focus-within{ border-color: rgba(145,71,255,.45); box-shadow: 0 0 0 3px rgba(145,71,255,.08); background: #fff; }
+
+.ed-bar{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 9px;
+	border-bottom: 1px solid var(--line-soft);
+	background: #faf9f6;
+}
+.ed-grp{ display: flex; align-items: center; gap: 4px; }
+.ed-sep{ width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+
+.ed-btn{
+	min-width: 28px; height: 28px;
+	padding: 0 7px;
+	display: inline-flex; align-items: center; justify-content: center;
+	border: 1px solid transparent;
+	border-radius: 7px;
+	background: transparent;
+	color: var(--body);
+	font-family: var(--font-display);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1;
+	cursor: pointer;
+	transition: background .2s ease, border-color .2s ease, color .2s ease, transform .12s ease;
+}
+.ed-btn:hover{ background: #fff; border-color: var(--line); color: var(--ink); }
+.ed-btn:active{ transform: translateY(1px); }
+.ed-btn.is-on{ background: rgba(145,71,255,.1); border-color: rgba(145,71,255,.35); color: var(--violet); }
+.ed-btn--wide{ font-size: 11.5px; letter-spacing: .04em; }
+.ed-btn i.fa-solid{ font-size: 12px; line-height: 1; }
+.ed-btn--mode{ border-color: var(--line); background: #fff; color: var(--ink); }
+.ed-btn--mode:hover{ border-color: var(--ink); }
+.ed-btn--mode.is-src{ background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.ed-pick{
+	position: relative;
+	width: 28px; height: 28px;
+	display: inline-flex; align-items: center; justify-content: center;
+	border: 1px solid rgba(16,17,20,.12);
+	border-radius: 7px;
+	background: var(--violet);
+	cursor: pointer;
+	overflow: hidden;
+	transition: border-color .2s ease, transform .18s ease;
+}
+.ed-pick::after{
+	content: 'A';
+	position: relative;
+	font-family: var(--font-display);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	color: #fff;
+	text-shadow: 0 0 3px rgba(0,0,0,.5);
+	pointer-events: none;
+}
+.ed-pick:hover{ border-color: var(--ink); }
+.ed-pick input[type=color]{
+	position: absolute; inset: -8px;
+	width: calc(100% + 16px); height: calc(100% + 16px);
+	padding: 0; border: 0; opacity: 0; cursor: pointer; background: none;
+}
+.ed-pick-dot{ width: 14px; height: 14px; border-radius: 4px; background: var(--violet); pointer-events: none; }
+
+.ed-swatches{ display: inline-flex; align-items: center; gap: 4px; }
+.ed-swatch{
+	width: 15px; height: 15px; padding: 0;
+	border: 1px solid rgba(16,17,20,.1);
+	border-radius: 50%;
+	cursor: pointer;
+	transition: transform .18s ease, box-shadow .18s ease;
+}
+.ed-swatch:hover{ transform: scale(1.18); box-shadow: 0 2px 6px rgba(16,17,20,.18); }
+
+.ed-select{
+	width: auto;
+	height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--line);
+	border-radius: 7px;
+	background: #fff;
+	color: var(--body);
+	font-family: var(--font-sans);
+	font-size: 12px;
+	cursor: pointer;
+}
+.ed-select:focus{ outline: none; border-color: rgba(145,71,255,.55); box-shadow: 0 0 0 3px rgba(145,71,255,.1); }
+
+.ed-end{ margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.ed-count{ font-size: 11px; letter-spacing: .06em; color: var(--faint); white-space: nowrap; }
+
+.ed-area{
+	min-height: 330px;
+	max-height: 640px;
+	overflow: auto;
+	padding: 18px 20px;
+	font-size: 15px;
+	line-height: 1.95;
+	color: var(--ink-2);
+	outline: none;
+}
+.ed-area:empty::before{ content: attr(data-empty); color: var(--faint); }
+.ed-area p{ margin: 0 0 14px; }
+.ed-area h2{ margin: 22px 0 10px; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--ink); }
+.ed-area h3{ margin: 18px 0 8px; font-family: var(--font-display); font-size: 16.5px; font-weight: 600; color: var(--ink); }
+.ed-area blockquote{ margin: 16px 0; padding: 10px 16px; border-left: 2px solid var(--violet); border-radius: 0 10px 10px 0; background: #faf7ff; color: var(--body); }
+.ed-area ul, .ed-area ol{ margin: 0 0 14px; padding-left: 22px; }
+.ed-area li{ margin-bottom: 6px; }
+.ed-area img{ display: block; max-width: 100%; margin: 10px 0; border-radius: 10px; }
+.ed-area iframe{ display: block; max-width: 100%; margin: 12px 0; border: 0; border-radius: 10px; background: #f4f2ee; }
+.ed-area a{ color: var(--violet); }
+.ed-area mark{ background: #ffe8a3; padding: 0 2px; }
+.ed-area code{ padding: 1px 5px; border-radius: 4px; background: #f4f1ea; color: #8a4b00; font-size: 12.5px; }
+.ed-area hr{ margin: 20px 0; border: 0; border-top: 1px solid var(--line); }
+.ed-area figure{ margin: 14px 0; }
+.ed-area figcaption{ margin-top: 6px; font-size: 12.5px; color: var(--faint); text-align: center; }
+
+.ed-src{
+	width: 100%;
+	min-height: 330px;
+	max-height: 640px;
+	padding: 18px 20px;
+	border: 0;
+	border-radius: 0;
+	background: #14141a;
+	color: #d9d5e8;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: 12.5px;
+	line-height: 1.85;
+	resize: vertical;
+	outline: none;
+}
+.ed-src:focus{ box-shadow: none; }
+
+.ed-foot{
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 14px;
+	border-top: 1px solid var(--line-soft);
+	background: #faf9f6;
+	font-size: 11px;
+	letter-spacing: .04em;
+	color: var(--faint);
+}
+
+.preview .article-body{ margin-top: 0; font-size: 14.5px; }
+.preview{ padding: 22px 24px; }
+
 @media (max-width: 940px){
 	.adm-grid{ grid-template-columns: 1fr; }
 	.row-2{ grid-template-columns: 1fr; }
+	.ed-end{ margin-left: 0; width: 100%; justify-content: flex-end; }
 }
 </style>
 </head>
@@ -295,7 +494,7 @@ input:focus, select:focus, textarea:focus{
                 <div class="panel">
                     <div class="panel-head">
                         <h2 id="editorTitle">写一篇新的</h2>
-                        <span id="editorHint">内容用极简 Markdown</span>
+                        <span id="editorHint">可视化 · 可切 HTML</span>
                     </div>
 
                     <div class="field">
@@ -332,8 +531,84 @@ input:focus, select:focus, textarea:focus{
                     </div>
 
                     <div class="field">
-                        <label for="fBody">正文 <span class="hint">空行分段 · ## 小标题 · &gt; 引用 · - 列表 · **加粗** · ![](图片链接)</span></label>
-                        <textarea id="fBody" rows="16" placeholder="正文第一行会被当成摘要显示在列表里。"></textarea>
+                        <label>正文 <span class="hint">可视化编辑 · 第一段会自动成为列表摘要</span></label>
+                        <div class="ed" id="ed">
+                            <div class="ed-bar" id="edBar">
+                                <div class="ed-grp">
+                                    <button type="button" class="ed-btn" data-act="undo" title="撤销">↶</button>
+                                    <button type="button" class="ed-btn" data-act="redo" title="重做">↷</button>
+                                </div>
+                                <span class="ed-sep"></span>
+                                <div class="ed-grp">
+                                    <button type="button" class="ed-btn" data-act="bold" title="加粗 Ctrl+B"><b>B</b></button>
+                                    <button type="button" class="ed-btn" data-act="italic" title="斜体 Ctrl+I"><i>I</i></button>
+                                    <button type="button" class="ed-btn" data-act="underline" title="下划线 Ctrl+U"><u>U</u></button>
+                                    <button type="button" class="ed-btn" data-act="strike" title="删除线"><s>S</s></button>
+                                    <button type="button" class="ed-btn ed-btn--wide" data-act="mark" title="荧光笔高亮">高亮</button>
+                                    <button type="button" class="ed-btn" data-act="code" title="行内代码">&lt;/&gt;</button>
+                                </div>
+                                <span class="ed-sep"></span>
+                                <div class="ed-grp">
+                                    <label class="ed-pick" title="文字颜色">
+                                        <input type="color" id="edColor" value="#9147ff" aria-label="文字颜色">
+                                    </label>
+                                    <span class="ed-swatches">
+                                        <button type="button" class="ed-swatch" data-color="#101114" style="background:#101114" title="墨黑"></button>
+                                        <button type="button" class="ed-swatch" data-color="#9147ff" style="background:#9147ff" title="紫"></button>
+                                        <button type="button" class="ed-swatch" data-color="#ff5e7e" style="background:#ff5e7e" title="玫瑰"></button>
+                                        <button type="button" class="ed-swatch" data-color="#ffc713" style="background:#ffc713" title="金"></button>
+                                        <button type="button" class="ed-swatch" data-color="#51dbc3" style="background:#51dbc3" title="青"></button>
+                                    </span>
+                                    <select class="ed-select" id="edSize" title="字号">
+                                        <option value="">字号</option>
+                                        <option value="12">12 px</option>
+                                        <option value="13">13 px</option>
+                                        <option value="14">14 px</option>
+                                        <option value="15">15 px</option>
+                                        <option value="16">16 px</option>
+                                        <option value="18">18 px</option>
+                                        <option value="20">20 px</option>
+                                        <option value="24">24 px</option>
+                                        <option value="28">28 px</option>
+                                        <option value="32">32 px</option>
+                                    </select>
+                                </div>
+                                <span class="ed-sep"></span>
+                                <div class="ed-grp">
+                                    <button type="button" class="ed-btn" data-act="p" title="正文段落">¶</button>
+                                    <button type="button" class="ed-btn" data-act="h2" title="二级标题">H2</button>
+                                    <button type="button" class="ed-btn" data-act="h3" title="三级标题">H3</button>
+                                    <button type="button" class="ed-btn" data-act="quote" title="引用">❝</button>
+                                </div>
+                                <span class="ed-sep"></span>
+                                <div class="ed-grp">
+                                    <button type="button" class="ed-btn" data-act="alignLeft" title="左对齐"><i class="fa-solid fa-align-left"></i></button>
+                                    <button type="button" class="ed-btn" data-act="alignCenter" title="居中"><i class="fa-solid fa-align-center"></i></button>
+                                    <button type="button" class="ed-btn" data-act="alignRight" title="右对齐"><i class="fa-solid fa-align-right"></i></button>
+                                </div>
+                                <span class="ed-sep"></span>
+                                <div class="ed-grp">
+                                    <button type="button" class="ed-btn" data-act="ul" title="无序列表">•</button>
+                                    <button type="button" class="ed-btn" data-act="ol" title="有序列表">1.</button>
+                                    <button type="button" class="ed-btn" data-act="hr" title="分割线">—</button>
+                                    <button type="button" class="ed-btn ed-btn--wide" data-act="link" title="插入链接">链接</button>
+                                    <button type="button" class="ed-btn ed-btn--wide" data-act="img" title="插入图片">图片</button>
+                                    <button type="button" class="ed-btn ed-btn--wide" data-act="embed" title="插入音乐 / 视频播放器">音乐</button>
+                                    <button type="button" class="ed-btn ed-btn--wide" data-act="clear" title="清除格式">清除</button>
+                                </div>
+                                <div class="ed-end">
+                                    <span class="ed-count" id="edCount">0 字</span>
+                                    <button type="button" class="ed-btn ed-btn--mode" id="edMode" title="切换 HTML 源码">源码</button>
+                                </div>
+                            </div>
+                            <div class="ed-area" id="edRich" contenteditable="true" spellcheck="false"
+                                 data-empty="从这里开始写。第一段会自动成为列表里的摘要。"></div>
+                            <textarea class="ed-src" id="edSrc" spellcheck="false" hidden></textarea>
+                            <div class="ed-foot">
+                                <span id="edTip">可视化模式</span>
+                                <span>Ctrl+B 加粗 · Ctrl+I 斜体 · Ctrl+U 下划线 · 选中文字再改颜色字号</span>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="btn-row">
@@ -344,7 +619,7 @@ input:focus, select:focus, textarea:focus{
                     </div>
 
                     <div class="msg" id="msg"></div>
-                    <div class="preview" id="preview"></div>
+                    <div class="preview" id="preview"><div class="article-body" id="previewBody"></div></div>
                 </div>
 
                 <div class="panel">
@@ -393,6 +668,12 @@ input:focus, select:focus, textarea:focus{
                         <button class="btn btn--ghost" id="btnForget">清除 Token</button>
                     </div>
 
+                    <div class="local-row" id="localRow">
+                        <span class="local-dot"></span>
+                        <span id="localState">未连接本地仓库 · 点「保存到本地」时选一次仓库文件夹，之后一键直写</span>
+                        <button class="local-pick" type="button" id="btnPickRepo">换一个文件夹</button>
+                    </div>
+
                     <div class="msg" id="gMsg"></div>
                 </div>
             </div>
@@ -423,7 +704,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var posts = [];
     var series = [];
     var editingId = null;
-    var fileHandle = null;
+    var repoDir = null;                 /* 已授权的本地仓库文件夹句柄 */
+    var IDB_NAME = 'azlh_admin_fs';
+    var IDB_KEY = 'repo_dir';
 
     function esc(s) { return BlogKit.escapeHtml(s); }
 
@@ -432,6 +715,264 @@ document.addEventListener('DOMContentLoaded', function () {
         box.innerHTML = text;
     }
     function clearMsg(box) { box.className = 'msg'; box.innerHTML = ''; }
+
+    /* ---------------- 编辑器（可视化 + HTML 源码） ---------------- */
+
+    var edRich = $('edRich'), edSrc = $('edSrc'), edBar = $('edBar'),
+        edModeBtn = $('edMode'), edCount = $('edCount'), edTip = $('edTip'),
+        edColor = $('edColor'), edPick = document.querySelector('.ed-pick'),
+        edSize = $('edSize');
+    var edMode = 'rich';
+
+    function prettyHtml(html) {
+        return String(html || '')
+            .replace(/\s*\n\s*/g, '')
+            .replace(/></g, '>\n<');
+    }
+
+    function rawHtml() {
+        return edMode === 'rich' ? edRich.innerHTML : edSrc.value;
+    }
+
+    function cleanHtml() {
+        return BlogKit.sanitizeHtml(rawHtml());
+    }
+
+    function updateCount() {
+        var n = BlogKit.toText(rawHtml()).replace(/\s/g, '').length;
+        edCount.textContent = n + ' 字';
+    }
+
+    function setMode(mode) {
+        if (mode === edMode) { return; }
+        if (mode === 'src') {
+            edSrc.value = prettyHtml(edRich.innerHTML);
+            edRich.hidden = true;
+            edSrc.hidden = false;
+            edModeBtn.textContent = '可视';
+            edModeBtn.classList.add('is-src');
+            edTip.textContent = 'HTML 源码模式 · 直接改标签，切回可视时会清理非法标签';
+            edSrc.focus();
+        } else {
+            edRich.innerHTML = BlogKit.sanitizeHtml(edSrc.value);
+            edSrc.hidden = true;
+            edRich.hidden = false;
+            edModeBtn.textContent = '源码';
+            edModeBtn.classList.remove('is-src');
+            edTip.textContent = '可视化模式';
+            edRich.focus();
+        }
+        edMode = mode;
+        updateCount();
+        saveDraft();
+    }
+
+    edModeBtn.addEventListener('click', function () {
+        setMode(edMode === 'rich' ? 'src' : 'rich');
+    });
+
+    function focusArea() {
+        if (edMode === 'rich') { edRich.focus(); }
+    }
+
+    function afterEdit() {
+        updateCount();
+        saveDraft();
+    }
+
+    function execCmd(cmd, value) {
+        focusArea();
+        try { document.execCommand('styleWithCSS', false, true); } catch (e) {}
+        document.execCommand(cmd, false, value || null);
+        afterEdit();
+    }
+
+    /* 把选中内容包进一个元素；没有选中就插一段占位文字并选中它 */
+    function wrapNode(node, placeholder) {
+        focusArea();
+        var sel = window.getSelection();
+        if (!sel || !sel.rangeCount) { return; }
+        var range = sel.getRangeAt(0);
+        if (range.collapsed) {
+            node.textContent = placeholder || '文字';
+            range.insertNode(node);
+        } else {
+            try {
+                range.surroundContents(node);
+            } catch (e) {
+                node.appendChild(range.extractContents());
+                range.insertNode(node);
+            }
+        }
+        var after = document.createRange();
+        after.selectNodeContents(node);
+        sel.removeAllRanges();
+        sel.addRange(after);
+        afterEdit();
+    }
+
+    function wrapStyle(prop, value, placeholder) {
+        var span = document.createElement('span');
+        span.style[prop] = value;
+        wrapNode(span, placeholder);
+    }
+
+    function insertHtml(html) {
+        focusArea();
+        document.execCommand('insertHTML', false, html);
+        afterEdit();
+    }
+
+    function makeLink(url) {
+        var a = document.createElement('a');
+        a.href = url;
+        if (/^https?:/i.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+        return a;
+    }
+
+    /* 光标在标题/引用里时，先退回普通段落，避免出现 <h2><ul> 这种结构 */
+    function blockify() {
+        focusArea();
+        var sel = window.getSelection();
+        var node = sel && sel.anchorNode;
+        var el = node ? (node.nodeType === 1 ? node : node.parentElement) : null;
+        if (el && el.closest && el.closest('h2, h3, blockquote')) {
+            document.execCommand('formatBlock', false, 'P');
+        }
+    }
+
+    var ACTIONS = {
+        undo: function () { execCmd('undo'); },
+        redo: function () { execCmd('redo'); },
+        bold: function () { execCmd('bold'); },
+        italic: function () { execCmd('italic'); },
+        underline: function () { execCmd('underline'); },
+        strike: function () { execCmd('strikeThrough'); },
+        mark: function () { wrapStyle('backgroundColor', '#ffe8a3', '高亮文字'); },
+        code: function () { wrapNode(document.createElement('code'), '代码'); },
+        p: function () { execCmd('formatBlock', 'P'); },
+        h2: function () { execCmd('formatBlock', 'H2'); },
+        h3: function () { execCmd('formatBlock', 'H3'); },
+        quote: function () { execCmd('formatBlock', 'BLOCKQUOTE'); },
+        ul: function () { blockify(); execCmd('insertUnorderedList'); },
+        ol: function () { blockify(); execCmd('insertOrderedList'); },
+        hr: function () { insertHtml('<hr>'); },
+        alignLeft: function () { execCmd('justifyLeft'); },
+        alignCenter: function () { execCmd('justifyCenter'); },
+        alignRight: function () { execCmd('justifyRight'); },
+        link: function () {
+            var sel = window.getSelection();
+            var picked = sel && !sel.isCollapsed ? sel.toString() : '';
+            var url = prompt('链接地址（https:// 开头会新窗口打开）', 'https://');
+            if (!url) { return; }
+            if (picked) { wrapNode(makeLink(url), picked); }
+            else { insertHtml('<a href="' + esc(url) + '">' + esc(url) + '</a>'); }
+        },
+        img: function () {
+            var url = prompt('图片地址（可用仓库内的 images/… 相对路径，或 https 直链）', '');
+            if (!url) { return; }
+            var cap = prompt('图片说明（可留空）', '') || '';
+            insertHtml('<figure><img src="' + esc(url) + '" alt="' + esc(cap) + '" loading="lazy">' +
+                (cap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>');
+        },
+        embed: function () {
+            var raw = prompt('粘贴链接、网易云歌曲 ID，或整段 iframe 代码\n支持：网易云 · QQ音乐 · B站 · YouTube · Vimeo · 腾讯视频', '');
+            if (!raw) { return; }
+            raw = raw.trim();
+
+            var src = '';
+            var tagSrc = raw.match(/<iframe[^>]*\ssrc\s*=\s*["']?([^"'\s>]+)/i);
+            var neteaseId = raw.match(/(?:music\.163\.com[^"'\s]*?[?&#]id=|\/song\/)(\d+)/i);
+
+            if (tagSrc) { src = tagSrc[1]; }
+            else if (/^\d{5,}$/.test(raw)) { neteaseId = [null, raw]; }
+            else if (/^(https?:)?\/\//i.test(raw)) { src = raw; }
+            else { alert('没认出这是链接、歌曲 ID 还是 iframe 代码，再试一次？'); return; }
+
+            if (neteaseId && src.indexOf('/outchain/') < 0) {
+                src = 'https://music.163.com/outchain/player?type=2&id=' + neteaseId[1] + '&auto=0&height=66';
+            }
+            if (!src) { alert('没找到可用的播放器地址。'); return; }
+
+            var wh = src.indexOf('music.163.com/outchain') >= 0
+                ? ' width="330" height="86"'
+                : ' width="720" height="405"';
+
+            var html = BlogKit.sanitizeHtml('<iframe src="' + esc(src) + '"' + wh +
+                ' frameborder="0" allowfullscreen></iframe>');
+
+            if (!/^\s*<iframe/i.test(html)) {
+                alert('这个站点不在可嵌入白名单里。\n目前支持：网易云音乐、QQ音乐、B站、YouTube、Vimeo、腾讯视频。');
+                return;
+            }
+            insertHtml(html);
+        },
+        clear: function () { execCmd('removeFormat'); }
+    };
+
+    function setColor(c) {
+        edColor.value = c;
+        if (edPick) { edPick.style.background = c; }
+    }
+
+    edBar.addEventListener('mousedown', function (e) {
+        /* 点工具按钮时别让编辑区失去焦点，否则拿不到选区 */
+        if (e.target.closest('button')) { e.preventDefault(); }
+    });
+
+    edBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-act]');
+        if (btn) {
+            var fn = ACTIONS[btn.getAttribute('data-act')];
+            if (fn) { fn(); }
+            return;
+        }
+        var sw = e.target.closest('.ed-swatch');
+        if (sw) {
+            var c = sw.getAttribute('data-color');
+            setColor(c);
+            wrapStyle('color', c, '彩色文字');
+        }
+    });
+
+    edColor.addEventListener('input', function () {
+        if (edPick) { edPick.style.background = edColor.value; }
+    });
+    edColor.addEventListener('change', function () {
+        wrapStyle('color', edColor.value, '彩色文字');
+    });
+
+    edSize.addEventListener('change', function () {
+        var v = edSize.value;
+        if (!v) { return; }
+        wrapStyle('fontSize', v + 'px', '字号 ' + v);
+        edSize.value = '';
+    });
+
+    edRich.addEventListener('input', afterEdit);
+    edSrc.addEventListener('input', afterEdit);
+
+    /* 粘贴：带格式的 HTML 先消毒再插入，避免把外部样式/base64 图片带进来 */
+    edRich.addEventListener('paste', function (e) {
+        var html = e.clipboardData && e.clipboardData.getData('text/html');
+        if (!html) { return; }
+        e.preventDefault();
+        insertHtml(BlogKit.sanitizeHtml(html));
+    });
+
+    /* 光标落在哪里，就高亮对应的工具按钮 */
+    function syncToolbar() {
+        ['bold', 'italic', 'underline', 'strikeThrough'].forEach(function (cmd) {
+            var btn = edBar.querySelector('[data-act="' + (cmd === 'strikeThrough' ? 'strike' : cmd) + '"]');
+            if (!btn) { return; }
+            var on = false;
+            try { on = document.queryCommandState(cmd); } catch (e) {}
+            btn.classList.toggle('is-on', !!on);
+        });
+    }
+    document.addEventListener('selectionchange', function () {
+        if (edMode === 'rich' && document.activeElement === edRich) { syncToolbar(); }
+    });
 
     function today() {
         var d = new Date();
@@ -465,7 +1006,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         '<span class="chip">' + esc(p.category) + '</span>' +
                         (p.series ? '<span class="chip">专题 · ' + esc(p.series) + '</span>' : '') +
                         '<span>' + esc(p.date) + '</span>' +
-                        '<span>' + String(p.body || '').replace(/\s/g, '').length + ' 字</span>' +
+                        '<span>' + BlogKit.toText(p.body).replace(/\s/g, '').length + ' 字</span>' +
                     '</div>' +
                 '</div>' +
                 '<div class="post-item-acts">' +
@@ -527,10 +1068,12 @@ document.addEventListener('DOMContentLoaded', function () {
             series: $('fSeries').value || '',
             date: $('fDate').value || today(),
             tags: $('fTags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean),
-            body: $('fBody').value
+            format: 'html',
+            body: cleanHtml()
         };
     }
 
+    /* 旧文章是 Markdown（没有 format 字段），进编辑器前先转成 HTML 显示 */
     function fillForm(p) {
         editingId = p ? p.id : null;
         $('fTitle').value = p ? p.title : '';
@@ -538,14 +1081,22 @@ document.addEventListener('DOMContentLoaded', function () {
         fillSeriesSelect(p ? (p.series || '') : '');
         $('fDate').value = p ? p.date : today();
         $('fTags').value = p && p.tags ? p.tags.join(', ') : '';
-        $('fBody').value = p ? p.body : '';
+
+        if (edMode !== 'rich') { setMode('rich'); }
+        var isHtml = p && p.format === 'html';
+        edRich.innerHTML = !p ? '' : (isHtml ? BlogKit.sanitizeHtml(p.body) : BlogKit.renderMarkdown(p.body));
+        updateCount();
+
         $('editorTitle').textContent = p ? '编辑中' : '写一篇新的';
-        $('editorHint').textContent = p ? ('ID · ' + p.id) : '内容用极简 Markdown';
+        $('editorHint').textContent = p ? ('ID · ' + p.id) : '可视化 · 可切 HTML';
         $('btnSave').innerHTML = p
             ? '<i class="fa-solid fa-floppy-disk"></i> 更新这篇'
             : '<i class="fa-solid fa-floppy-disk"></i> 保存到列表';
         clearMsg($('msg'));
         $('preview').classList.remove('is-on');
+        if (p && !isHtml) {
+            say($('msg'), 'info', '这篇以前是用 Markdown 写的，已转换成可视化内容；保存后会以 HTML 格式存储，显示效果不变。');
+        }
         saveDraft();
     }
 
@@ -575,7 +1126,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 series: $('fSeries').value,
                 date: $('fDate').value,
                 tags: $('fTags').value,
-                body: $('fBody').value
+                format: 'html',
+                body: rawHtml()
             }));
         } catch (e) {}
     }
@@ -590,7 +1142,9 @@ document.addEventListener('DOMContentLoaded', function () {
             fillSeriesSelect(d.series || '');
             $('fDate').value = d.date || today();
             $('fTags').value = d.tags || '';
-            $('fBody').value = d.body || '';
+            if (edMode !== 'rich') { setMode('rich'); }
+            edRich.innerHTML = BlogKit.sanitizeHtml(d.body || '');
+            updateCount();
             if (editingId) {
                 var p = posts.filter(function (x) { return x.id === editingId; })[0];
                 if (p) { fillForm(p); }
@@ -638,8 +1192,15 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    function download() {
+    /* 序列化：tags 这类小数组压成一行，和手写维护的 posts.json 保持一致，GitHub Desktop 里 diff 最小 */
+    function stringifyPayload() {
         var txt = JSON.stringify(payload(), null, 2);
+        txt = txt.replace(/\[\n\s*((?:"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|true|false|null)(?:,\n\s*(?:"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?|true|false|null))*)\n\s*\]/g,
+            function (m, inner) { return '[' + inner.split(/,\n\s*/).join(', ') + ']'; });
+        return txt;
+    }
+
+    function saveBlob(txt) {
         var blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -648,56 +1209,145 @@ document.addEventListener('DOMContentLoaded', function () {
         a.click();
         document.body.removeChild(a);
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+    }
+
+    function download() {
+        saveBlob(JSON.stringify(payload(), null, 2));
         say($('gMsg'), 'ok', '已导出 <code>posts.json</code>。把它覆盖到仓库的 <code>data/posts.json</code>，然后 commit + push。');
     }
 
-    /* 直接写进本地仓库里的 data/posts.json（File System Access API） */
+    /* ---------------- 本地仓库直写（File System Access API + IndexedDB 记住句柄） ---------------- */
+
+    function idbOpen() {
+        return new Promise(function (resolve, reject) {
+            var rq = indexedDB.open(IDB_NAME, 1);
+            rq.onupgradeneeded = function () { rq.result.createObjectStore('kv'); };
+            rq.onsuccess = function () { resolve(rq.result); };
+            rq.onerror = function () { reject(rq.error); };
+        });
+    }
+
+    function idbSet(key, val) {
+        return idbOpen().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('kv', 'readwrite');
+                tx.objectStore('kv').put(val, key);
+                tx.oncomplete = function () { db.close(); resolve(); };
+                tx.onerror = function () { db.close(); reject(tx.error); };
+            });
+        });
+    }
+
+    function idbGet(key) {
+        return idbOpen().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('kv', 'readonly');
+                var rq = tx.objectStore('kv').get(key);
+                rq.onsuccess = function () { db.close(); resolve(rq.result || null); };
+                rq.onerror = function () { db.close(); reject(rq.error); };
+            });
+        });
+    }
+
+    function setLocalState(html, on) {
+        var row = $('localRow');
+        if (!row) { return; }
+        row.classList.toggle('is-on', !!on);
+        $('localState').innerHTML = html;
+    }
+
+    function localReady(dir) {
+        repoDir = dir;
+        setLocalState('已连接 <b>' + esc(dir.name) + '</b> · 点「保存到本地」直接写入 <code>data/posts.json</code>，之后去 GitHub Desktop 提交', true);
+    }
+
+    /* 选一次仓库文件夹：校验里有 index.html，然后把句柄存进 IndexedDB，下次打开页面免选 */
+    function pickRepo() {
+        return window.showDirectoryPicker({ id: 'azlh-repo', mode: 'readwrite', startIn: 'documents' })
+            .then(function (dir) {
+                return dir.getFileHandle('index.html').then(function () {
+                    return idbSet(IDB_KEY, dir).catch(function () { /* 存不下也不影响本次写入 */ });
+                }).then(function () { return dir; });
+            })
+            .then(function (dir) { localReady(dir); return dir; });
+    }
+
+    /* 拿到可写权限的文件夹句柄；没连过就弹一次选择框 */
+    function ensureRepo() {
+        if (!repoDir) { return pickRepo(); }
+        return repoDir.queryPermission({ mode: 'readwrite' }).then(function (p) {
+            if (p === 'granted') { return repoDir; }
+            return repoDir.requestPermission({ mode: 'readwrite' }).then(function (q) {
+                if (q !== 'granted') { throw new Error('denied'); }
+                return repoDir;
+            });
+        });
+    }
+
+    function writePostsTo(dir, txt) {
+        return dir.getDirectoryHandle('data')
+            .then(function (dataDir) { return dataDir.getFileHandle('posts.json', { create: true }); })
+            .then(function (fh) {
+                return fh.createWritable().then(function (w) {
+                    return w.write(txt).then(function () { return w.close(); });
+                });
+            });
+    }
+
+    /* 「保存到本地」：直接写 C:\...\azlh.github.io\data\posts.json，不走下载 */
     function saveLocal() {
         if (!posts.length) { say($('gMsg'), 'err', '列表是空的，先保存至少一篇。'); return; }
-        var txt = JSON.stringify(payload(), null, 2) + '\n';
+        var txt = stringifyPayload();
 
         function fallback() {
-            var blob = new Blob([txt], { type: 'application/json;charset=utf-8' });
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'posts.json';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
-            say($('gMsg'), 'info', '这个浏览器不支持直接写入，已下载 <code>posts.json</code>：把它拖进仓库的 <code>data/</code> 覆盖同名文件即可。');
+            saveBlob(txt);
+            say($('gMsg'), 'err',
+                '当前页面不能直接写盘，已改为下载 <code>posts.json</code>。<br>' +
+                '想一键直写请用 <code>preview.bat</code> 打开 <code>http://127.0.0.1:8765/admin.html</code>（Chrome / Edge）。');
         }
 
-        if (!window.showSaveFilePicker) { fallback(); return; }
+        if (!window.showDirectoryPicker) { fallback(); return; }
 
-        function write(handle) {
-            return handle.createWritable()
-                .then(function (w) {
-                    return w.write(txt).then(function () { return w.close(); });
-                })
-                .then(function () {
-                    fileHandle = handle;
-                    say($('gMsg'), 'ok',
-                        '已写入 <b>' + esc(handle.name) + '</b>。' +
-                        '打开 GitHub Desktop，确认 <code>data/posts.json</code> 的差异，然后 commit + push。');
-                });
-        }
-
-        if (fileHandle) {
-            write(fileHandle).catch(function () {
-                fileHandle = null;
-                saveLocal();
+        ensureRepo()
+            .then(function (dir) { return writePostsTo(dir, txt).then(function () { return dir; }); })
+            .then(function (dir) {
+                localReady(dir);
+                say($('gMsg'), 'ok',
+                    '已写入 <b>' + esc(dir.name) + '/data/posts.json</b>（' + posts.length + ' 篇 · ' +
+                    (txt.length / 1024).toFixed(1) + ' KB）。<br>' +
+                    '现在打开 GitHub Desktop，确认差异后 commit + push 就上线了。');
+            })
+            .catch(function (e) {
+                if (e && e.name === 'AbortError') { say($('gMsg'), 'info', '已取消，文件没有改动。'); return; }
+                if (e && e.name === 'NotFoundError') {
+                    say($('gMsg'), 'err', '这个文件夹里没有 <code>index.html</code>，看起来不是 azlh.github.io 仓库。点右侧「换一个文件夹」重选。');
+                    return;
+                }
+                if (e && e.message === 'denied') {
+                    say($('gMsg'), 'err', '浏览器没拿到写入权限。再点一次「保存到本地」，在弹窗里选「允许编辑」。');
+                    return;
+                }
+                if (e && e.name === 'NotAllowedError') { fallback(); return; }
+                say($('gMsg'), 'err', '写入失败：' + esc((e && e.message) || String(e)));
             });
+    }
+
+    /* 打开页面时恢复上次授权的文件夹 */
+    function initLocal() {
+        if (!window.showDirectoryPicker) {
+            setLocalState('当前打开方式不能直接写盘（需要 Chrome / Edge + <code>preview.bat</code> 的 http 地址），只能用「导出 posts.json」', false);
             return;
         }
-
-        window.showSaveFilePicker({
-            suggestedName: 'posts.json',
-            types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
-        }).then(write).catch(function (e) {
-            if (e && e.name === 'AbortError') { return; }
-            fallback();
-        });
+        idbGet(IDB_KEY).then(function (dir) {
+            if (!dir) { return; }
+            return dir.queryPermission({ mode: 'readwrite' }).then(function (p) {
+                if (p === 'granted') { localReady(dir); }
+                else {
+                    repoDir = dir;
+                    setLocalState('已记住 <b>' + esc(dir.name) + '</b> · 下次保存时浏览器会问一次授权', false);
+                }
+            });
+        }).catch(function () { /* IndexedDB 不可用就当作没连过 */ });
     }
 
     /* ---------------- GitHub ---------------- */
@@ -807,7 +1457,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $('btnSave').addEventListener('click', function () {
         var f = readForm();
         if (!f.title) { say($('msg'), 'err', '标题不能为空。'); $('fTitle').focus(); return; }
-        if (!f.body.trim()) { say($('msg'), 'err', '正文不能为空。'); $('fBody').focus(); return; }
+        if (!BlogKit.toText(f.body).trim()) { say($('msg'), 'err', '正文不能为空。'); focusArea(); return; }
 
         if (editingId) {
             for (var i = 0; i < posts.length; i++) {
@@ -830,39 +1480,37 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('btnPreview').addEventListener('click', function () {
         var box = $('preview');
-        box.innerHTML = BlogKit.renderMarkdown($('fBody').value || '');
+        var html = cleanHtml();
+        if (!BlogKit.toText(html).trim()) { say($('msg'), 'err', '正文还是空的。'); focusArea(); return; }
+        $('previewBody').innerHTML = html;
         box.classList.add('is-on');
     });
 
     $('btnSample').addEventListener('click', function () {
-        if ($('fBody').value.trim() && !confirm('会覆盖当前正文，确定吗？')) { return; }
+        if (edRich.innerHTML.trim() && !confirm('会覆盖当前正文，确定吗？')) { return; }
+        if (edMode !== 'rich') { setMode('rich'); }
         $('fTitle').value = $('fTitle').value || '示例：一篇文章应该长什么样';
-        $('fBody').value = [
-            '这是正文第一行，它会作为摘要在列表里显示，太长会自动截断并补上省略号。',
-            '',
-            '## 小标题',
-            '',
-            '空行分段。行内可以 **加粗**、`代码`、[链接](https://github.com/azlh)。',
-            '',
-            '> 引用写在行首用一个大于号。',
-            '',
-            '- 列表项一',
-            '- 列表项二',
-            '',
-            '![图片说明](images/resource/blog-1.jpg)',
-            '',
-            '---',
-            '',
-            '分隔线以上就是全部语法，够用了。'
-        ].join('\n');
-        say($('msg'), 'info', '示例已插入，点「预览」看看效果。');
+        edRich.innerHTML = [
+            '<p>这是正文第一段，它会自动成为列表里的摘要，太长会截断并补上省略号。</p>',
+            '<h2>小标题</h2>',
+            '<p>行内可以 <strong>加粗</strong>、<em>斜体</em>、<u>下划线</u>、<s>删除线</s>、<mark>荧光笔</mark>、<code>行内代码</code>，也可以 <span style="color:#9147ff">改颜色</span>、<span style="font-size:20px">改字号</span>。</p>',
+            '<blockquote><p>引用用来说明一整段话，左边会有一条紫色竖线。</p></blockquote>',
+            '<ul><li>列表项一</li><li>列表项二</li></ul>',
+            '<figure><img src="images/resource/blog-1.jpg" alt="图片说明" loading="lazy"><figcaption>图片说明写在图片下面</figcaption></figure>',
+            '<hr>',
+            '<p>分隔线以上就是全部能力，够用了。</p>'
+        ].join('');
+        updateCount();
         saveDraft();
+        say($('msg'), 'info', '示例已插入，点「预览」看看效果。');
     });
 
     $('btnReset').addEventListener('click', function () {
         if (!confirm('清空表单新写一篇？列表里的文章不会删。')) { return; }
         fillForm(null);
         $('fDate').value = today();
+        edRich.innerHTML = '';
+        updateCount();
         localStorage.removeItem(LS_DRAFT);
     });
 
@@ -880,7 +1528,7 @@ document.addEventListener('DOMContentLoaded', function () {
             posts = posts.filter(function (x) { return x.id !== id; });
             if (editingId === id) { fillForm(null); }
             renderList();
-            say($('gMsg'), 'info', '已从列表删除，记得推送或导出后才会同步到线上。');
+            say($('gMsg'), 'info', '已从列表删除，点「保存到本地」（或推送）后才会真正同步。');
         }
     });
 
@@ -894,7 +1542,7 @@ document.addEventListener('DOMContentLoaded', function () {
         say($('gMsg'), 'info', '已清除本机保存的 Token。');
     });
 
-    ['fTitle', 'fCat', 'fSeries', 'fDate', 'fTags', 'fBody'].forEach(function (id) {
+    ['fTitle', 'fCat', 'fSeries', 'fDate', 'fTags'].forEach(function (id) {
         $(id).addEventListener('input', saveDraft);
         $(id).addEventListener('change', saveDraft);
     });
@@ -963,6 +1611,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
     $('fDate').value = today();
     loadLocal().then(function () { restoreDraft(); });
+    initLocal();
+
+    $('btnPickRepo').addEventListener('click', function () {
+        if (!window.showDirectoryPicker) {
+            say($('gMsg'), 'err', '这个浏览器不支持选文件夹，请用 Chrome / Edge 通过 <code>preview.bat</code> 打开本页。');
+            return;
+        }
+        pickRepo()
+            .then(function (dir) {
+                say($('gMsg'), 'ok', '已连接 <b>' + esc(dir.name) + '</b>，下次点「保存到本地」就直接写入这个仓库。');
+            })
+            .catch(function (e) {
+                if (e && e.name === 'AbortError') { return; }
+                if (e && e.name === 'NotFoundError') {
+                    say($('gMsg'), 'err', '这个文件夹里没有 <code>index.html</code>，不像 azlh.github.io 仓库，换个文件夹试试。');
+                    return;
+                }
+                say($('gMsg'), 'err', '选择失败：' + esc((e && e.message) || String(e)));
+            });
+    });
 });
 </script>
 </body>

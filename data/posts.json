@@ -1,16 +1,31 @@
 {
   "site": "azlh",
-  "updated": "2026-12-21",
-  "series": [],
+  "updated": "2026-12-23",
+  "series": [
+    {
+      "name": "随笔诗",
+      "intro": "年轻脑痛腹痛时，总会吐出诗来，吐出来，身体也就好了，后面成了改歌的灵感。"
+    }
+  ],
   "posts": [
     {
       "id": "about-this-blog",
       "title": "关于这个随写",
       "category": "其它",
-      "series": "",
+      "series": "随笔诗",
       "date": "2026-12-21",
       "tags": ["说明"],
       "body": "这里是随写。想到什么写什么，不追热点，不定期更新。\n\n## 四个栏目\n\n- **随笔**：观点、感想、日常、游记，想到哪写到哪。\n- **分享**：好文、好物、工具与技巧，觉得有用就写下来。\n- **写作**：故事、小说、诗，属于虚构与半虚构的部分。\n- **其它**：暂时归不到上面的，先放这里。\n\n## 关于更新\n\n新的文章会出现在首页「随写」里，只显示最新五篇。想看全部，点开这个页面的标签栏慢慢翻。\n\n> 想说的都在字里，不必急着读完。"
+    },
+    {
+      "id": "pmxztnsyx",
+      "title": "光舞",
+      "category": "随笔",
+      "series": "随笔诗",
+      "date": "2020-02-15",
+      "tags": [],
+      "format": "html",
+      "body": "<p style=\"font-size:11.0pt;text-align:center\"><span style=\"font-weight:bold\">光舞</span></p>\n\n<p style=\"font-size:11.0pt;text-align:center\">那天温度很低</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">我哈出一口白气</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">我伸手抓住</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">它却从指尖溜走</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">这时候</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">一束光跳上了我的指尖</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">它在指尖舞动着</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">我心也在躁动着</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">我用手抚摸它, 它便躲闪</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">当手拿开, 它又重新舞动</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">热得躁动</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">但我知道它也会消失</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">如同白气</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">我小心伸着指尖</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">感受它的炽热和活力</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">风吹着帘子摇摆</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">光影交纵</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">它挥舞着长袖和披帛</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">舞姿婆娑很快转眼消失</p>\n\n<p style=\"font-size:11.0pt;text-align:center\">只留下指尖的残温</p>\n\n<p style=\"font-size:11.0pt\">&nbsp;</p><iframe src=\"https://music.163.com/outchain/player?type=2&amp;id=3676624189&amp;auto=1&amp;height=66\" loading=\"lazy\" frameborder=\"0\" width=\"330\" height=\"86\" allowfullscreen=\"\"></iframe>\n\n<p style=\"font-size:11.0pt\">2020.2.15</p>"
     }
   ]
 }
