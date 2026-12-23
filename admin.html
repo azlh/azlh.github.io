@@ -87,6 +87,29 @@ body{ background: #f4f2ed; }
 }
 .panel-head span{ font-size: 11.5px; color: var(--faint); letter-spacing: .08em; }
 
+/* 面板标题右侧：提示文字 + 新增一篇 */
+.head-tools{ display: flex; align-items: center; gap: 12px; }
+.head-new{
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	padding: 0 11px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--ink);
+	font-family: var(--font-display);
+	font-size: 11.5px;
+	font-weight: 500;
+	letter-spacing: .04em;
+	cursor: pointer;
+	transition: border-color .2s var(--ease), background .2s var(--ease), color .2s var(--ease);
+}
+.head-new i{ font-size: 9px; line-height: 1; }
+.head-new:hover{ border-color: var(--violet); color: var(--violet); background: rgba(145,71,255,.05); }
+.head-new:active{ transform: translateY(1px); }
+
 .field{ margin-bottom: 16px; }
 .field label{
 	display: block;
@@ -494,7 +517,12 @@ input:focus, select:focus, textarea:focus{
                 <div class="panel">
                     <div class="panel-head">
                         <h2 id="editorTitle">写一篇新的</h2>
-                        <span id="editorHint">可视化 · 可切 HTML</span>
+                        <div class="head-tools">
+                            <span id="editorHint">可视化 · 可切 HTML</span>
+                            <button class="head-new" id="btnNew" type="button" title="清空表单，开始写下一篇（不影响列表里的文章）">
+                                <i class="fa-solid fa-plus"></i> 新增一篇
+                            </button>
+                        </div>
                     </div>
 
                     <div class="field">
@@ -1098,6 +1126,7 @@ document.addEventListener('DOMContentLoaded', function () {
             say($('msg'), 'info', '这篇以前是用 Markdown 写的，已转换成可视化内容；保存后会以 HTML 格式存储，显示效果不变。');
         }
         saveDraft();
+        baseline = snapshot();
     }
 
     function slugify(title) {
@@ -1459,23 +1488,27 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!f.title) { say($('msg'), 'err', '标题不能为空。'); $('fTitle').focus(); return; }
         if (!BlogKit.toText(f.body).trim()) { say($('msg'), 'err', '正文不能为空。'); focusArea(); return; }
 
-        if (editingId) {
+        var isNew = !editingId;
+
+        if (isNew) {
+            f.id = newId(f.title);
+            posts.push(f);
+            editingId = f.id;
+        } else {
             for (var i = 0; i < posts.length; i++) {
                 if (posts[i].id === editingId) {
                     posts[i] = Object.assign({}, posts[i], f, { id: editingId });
                     break;
                 }
             }
-            say($('msg'), 'ok', '已更新《' + esc(f.title) + '》。');
-        } else {
-            f.id = newId(f.title);
-            posts.push(f);
-            editingId = f.id;
-            say($('msg'), 'ok', '已加入列表（' + posts.length + ' 篇）。别忘了右上「推送到 GitHub」或导出文件。');
         }
         renderList();
         fillForm(posts.filter(function (p) { return p.id === editingId; })[0]);
-        say($('msg'), 'ok', '已保存。可以继续改，或者去右边看看列表。');
+
+        /* fillForm 会清空提示，所以统一放到最后说一次 */
+        say($('msg'), 'ok', isNew
+            ? '已加入列表（' + posts.length + ' 篇）：' + esc(f.title) + '。<br>写下一篇点右上「＋ 新增一篇」；写完记得「保存到本地」或推送到 GitHub。'
+            : '已更新《' + esc(f.title) + '》。可以继续改，或去右边看看列表。');
     });
 
     $('btnPreview').addEventListener('click', function () {
@@ -1505,13 +1538,47 @@ document.addEventListener('DOMContentLoaded', function () {
         say($('msg'), 'info', '示例已插入，点「预览」看看效果。');
     });
 
-    $('btnReset').addEventListener('click', function () {
-        if (!confirm('清空表单新写一篇？列表里的文章不会删。')) { return; }
+    /* 表单里有未保存的改动？用于「新增一篇」时决定要不要问一句。
+   基线在 fillForm 时拍一次快照，避免拿 Markdown 原文和渲染后的 HTML 比对造成误判 */
+    var baseline = null;
+
+    function snapshot() {
+        return {
+            title: $('fTitle').value.trim(),
+            category: $('fCat').value,
+            series: $('fSeries').value || '',
+            date: $('fDate').value || '',
+            tags: $('fTags').value.split(/[,，]/).map(function (s) { return s.trim(); }).filter(Boolean).join(','),
+            body: BlogKit.toText(cleanHtml()).replace(/\s+/g, ' ').trim()
+        };
+    }
+
+    function isDirty() {
+        if (!baseline) { return false; }
+        var now = snapshot();
+        for (var k in now) {
+            if (now[k] !== baseline[k]) { return true; }
+        }
+        return false;
+    }
+
+    /* 回到空白的新建状态 */
+    function newPost(force) {
+        if (!force && isDirty() && !confirm('开一篇新的？当前编辑区里还没保存的内容会清空（右边列表里的文章不受影响）。')) { return; }
         fillForm(null);
         $('fDate').value = today();
         edRich.innerHTML = '';
         updateCount();
         localStorage.removeItem(LS_DRAFT);
+        clearMsg($('msg'));
+        $('fTitle').focus();
+    }
+
+    $('btnNew').addEventListener('click', function () { newPost(); });
+
+    $('btnReset').addEventListener('click', function () {
+        if (!confirm('清空表单新写一篇？列表里的文章不会删。')) { return; }
+        newPost(true);
     });
 
     $('postList2').addEventListener('click', function (e) {
