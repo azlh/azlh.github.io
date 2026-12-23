@@ -244,7 +244,16 @@ body:not(.jpage) .container{
 	border-radius:2px 0 0 0;
 }
 
-.navmenu:hover .navmenu-panel,
+/* 按钮和面板之间有 14px 空隙，用一块透明桥接区接住鼠标，避免滑下去就断 */
+.navmenu-panel::after{
+	content:'';
+	position:absolute;
+	left:0;
+	right:0;
+	top:-18px;
+	height:18px;
+}
+
 .navmenu.is-open .navmenu-panel{
 	opacity:1;
 	visibility:visible;
@@ -275,8 +284,8 @@ body:not(.jpage) .container{
 
 .navmenu-panel i{
 	width:16px;
-	font-size:12px;
-	color:var(--faint);
+	font-size:12.5px;
+	color:var(--muted);
 	text-align:center;
 	transition:color .26s ease;
 }
@@ -290,22 +299,6 @@ body:not(.jpage) .container{
 
 .navmenu-panel button:hover i,
 .navmenu-panel a:hover i{ color:var(--violet); }
-
-/* 文章页的一组小导航 */
-.topnav{ display:flex; align-items:center; gap:6px; }
-
-.topnav a{
-	padding:8px 16px;
-	border-radius:999px;
-	color:var(--muted);
-	font-size:12px;
-	letter-spacing:.08em;
-	text-decoration:none;
-	transition:color .28s ease, background .28s ease;
-}
-
-.topnav a:hover{ color:var(--violet); background:#f8f5ff; }
-.topnav a.is-active{ color:var(--ink); background:#f4f1ea; }
 
 /* ---------------- 抬头 ---------------- */
 .page-head{ padding-top:clamp(34px,5vw,64px); }
@@ -1329,6 +1322,120 @@ a.chip--series:hover{ background:rgba(255,199,19,.24); }
 
 .article-nav .next{ text-align:right; }
 .article-nav .is-empty{ display:block; }
+
+/* ---------------- 专题连载：章节前后篇 ---------------- */
+.chapter{
+	margin-top:46px;
+	padding:22px 22px 8px;
+	border:1px solid var(--line);
+	border-radius:20px;
+	background:
+		radial-gradient(120% 140% at 0% 0%, #f8f5ff 0%, rgba(248,245,255,0) 58%),
+		#fff;
+}
+
+.chapter-head{
+	display:flex;
+	align-items:center;
+	flex-wrap:wrap;
+	gap:10px;
+	padding-bottom:16px;
+	margin-bottom:6px;
+	border-bottom:1px solid var(--line-soft);
+}
+
+.chapter-label{
+	display:inline-flex;
+	align-items:center;
+	gap:7px;
+	padding:5px 11px;
+	border-radius:999px;
+	background:#fff;
+	border:1px solid var(--line);
+	font-family:var(--font-display);
+	font-size:10px;
+	letter-spacing:.2em;
+	text-transform:uppercase;
+	color:var(--muted);
+}
+
+.chapter-label i{ font-size:9.5px; color:var(--violet); }
+
+.chapter-name{
+	font-family:var(--font-display);
+	font-size:14px;
+	font-weight:600;
+	color:var(--ink);
+	text-decoration:none;
+	border-bottom:1px solid transparent;
+	transition:border-color .3s ease, color .3s ease;
+}
+
+.chapter-name:hover{ color:var(--violet); border-bottom-color:rgba(145,71,255,.4); }
+
+.chapter-count{
+	margin-left:auto;
+	font-size:11px;
+	letter-spacing:.1em;
+	color:var(--faint);
+}
+
+.chapter-links{
+	display:grid;
+	grid-template-columns:1fr 1fr;
+	gap:8px;
+}
+
+.chapter-link{
+	position:relative;
+	display:block;
+	padding:14px 16px;
+	border-radius:14px;
+	text-decoration:none;
+	transition:background .3s ease, transform .35s var(--ease);
+}
+
+.chapter-link:hover{ background:#fff; transform:translateX(2px); }
+
+.chapter-dir{
+	display:flex;
+	align-items:center;
+	gap:7px;
+	margin-bottom:6px;
+	font-family:var(--font-display);
+	font-size:10px;
+	letter-spacing:.18em;
+	text-transform:uppercase;
+	color:var(--faint);
+	transition:color .3s ease;
+}
+
+.chapter-dir i{ font-size:9px; }
+
+.chapter-link strong{
+	display:block;
+	font-family:var(--font-display);
+	font-size:13.5px;
+	font-weight:500;
+	line-height:1.5;
+	color:var(--ink);
+}
+
+.chapter-link:hover .chapter-dir{ color:var(--violet); }
+
+.chapter-link.next{ text-align:right; }
+.chapter-link.next .chapter-dir{ justify-content:flex-end; }
+.chapter-link.next:hover{ transform:translateX(-2px); }
+
+.chapter-link.is-empty{ opacity:.42; }
+.chapter-link.is-empty:hover{ background:transparent; transform:none; }
+
+@media (max-width:640px){
+	.chapter{ padding:18px 16px 6px; }
+	.chapter-links{ grid-template-columns:1fr; }
+	.chapter-link.next{ text-align:left; }
+	.chapter-link.next .chapter-dir{ justify-content:flex-start; }
+}
 
 /* ---------------- 页脚 ---------------- */
 .footer{

@@ -608,6 +608,65 @@
 		}
 	}
 
+	/* ---------------------------- 顶栏汉堡菜单 ---------------------------- */
+	/* blog.html / post.html 共用：悬停有缓冲，点击可开可关 */
+
+	function initNavMenu() {
+		var menu = document.getElementById('navMenu');
+		var btn = document.getElementById('navMenuBtn');
+		if (!menu || !btn) { return; }
+
+		var openTimer = null;
+		var closeTimer = null;
+
+		function isOpen() { return menu.classList.contains('is-open'); }
+		function open() {
+			menu.classList.add('is-open');
+			btn.setAttribute('aria-expanded', 'true');
+		}
+		function close() {
+			menu.classList.remove('is-open');
+			btn.setAttribute('aria-expanded', 'false');
+		}
+		function clearTimers() {
+			clearTimeout(openTimer);
+			clearTimeout(closeTimer);
+		}
+
+		/* 点击：开着就关，关着就开 */
+		btn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			clearTimers();
+			if (isOpen()) { close(); } else { open(); }
+		});
+
+		/* 悬停：进 100ms 后开，出 220ms 后关（足够把鼠标从按钮挪到面板） */
+		menu.addEventListener('mouseenter', function () {
+			clearTimers();
+			if (isOpen()) { return; }
+			openTimer = setTimeout(open, 100);
+		});
+		menu.addEventListener('mouseleave', function () {
+			clearTimers();
+			closeTimer = setTimeout(close, 220);
+		});
+
+		/* 点面板里的项之后自动收起（按钮点击已 stopPropagation，不会误触） */
+		menu.addEventListener('click', function (e) {
+			if (e.target.closest('a, button')) { clearTimers(); close(); }
+		});
+
+		document.addEventListener('click', function (e) {
+			if (menu.contains(e.target)) { return; }
+			clearTimers();
+			close();
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' || e.key === 'Esc') { clearTimers(); close(); }
+		});
+	}
+
 	/* ---------------------------- 文章页 ---------------------------- */
 
 	function initArticle(posts) {
@@ -657,24 +716,57 @@
 			'</div>' +
 			'<div class="article-body" id="articleBody">' + renderBody(p) + '</div>';
 
-		/* 上下篇：同一专题里优先串起来 */
-		var sameSeries = p.series
-			? posts.filter(function (x) { return x.series === p.series; })
-			: posts;
-		var j = -1;
-		for (var k = 0; k < sameSeries.length; k++) {
-			if (sameSeries[k].id === p.id) { j = k; break; }
+		/* 底部：同一专题里串成连载章节；非专题文章退回站点上下篇 */
+		var sib = p.series ? posts.filter(function (x) { return x.series === p.series; }) : [];
+
+		if (sib.length > 1) {
+			var ordered = sib.slice().sort(function (a, b) {
+				var da = normalizeDate(a.date);
+				var db = normalizeDate(b.date);
+				if (da === db) { return 0; }
+				return da < db ? -1 : 1;   /* 早的是第一章 */
+			});
+			var at = -1;
+			for (var s = 0; s < ordered.length; s++) {
+				if (ordered[s].id === p.id) { at = s; break; }
+			}
+			var prevC = at > 0 ? ordered[at - 1] : null;
+			var nextC = at > -1 && at < ordered.length - 1 ? ordered[at + 1] : null;
+
+			var chapter = document.createElement('div');
+			chapter.className = 'chapter';
+			chapter.innerHTML =
+				'<div class="chapter-head">' +
+					'<span class="chapter-label"><i class="fa-solid fa-layer-group"></i> 专题连载</span>' +
+					'<a class="chapter-name" href="' + seriesUrl(p.series) + '">' + escapeHtml(p.series) + '</a>' +
+					'<span class="chapter-count">第 ' + (at + 1) + ' / ' + ordered.length + ' 篇</span>' +
+				'</div>' +
+				'<div class="chapter-links">' +
+					(prevC
+						? '<a class="chapter-link" href="' + postUrl(prevC) + '">' +
+							'<span class="chapter-dir"><i class="fa-solid fa-arrow-left"></i> 上一章</span>' +
+							'<strong>' + escapeHtml(prevC.title) + '</strong></a>'
+						: '<span class="chapter-link is-empty"><span class="chapter-dir"><i class="fa-solid fa-arrow-left"></i> 上一章</span><strong>已经是第一章</strong></span>') +
+					(nextC
+						? '<a class="chapter-link next" href="' + postUrl(nextC) + '">' +
+							'<span class="chapter-dir">下一章 <i class="fa-solid fa-arrow-right"></i></span>' +
+							'<strong>' + escapeHtml(nextC.title) + '</strong></a>'
+						: '<span class="chapter-link next is-empty"><span class="chapter-dir">下一章 <i class="fa-solid fa-arrow-right"></i></span><strong>已经是最新一章</strong></span>') +
+				'</div>';
+			host.appendChild(chapter);
+			return;
 		}
-		var prev = j > -1 ? sameSeries[j + 1] : posts[idx + 1];
-		var next = j > -1 ? sameSeries[j - 1] : posts[idx - 1];
+
+		var prev = posts[idx + 1];
+		var next = posts[idx - 1];
 
 		if (prev || next) {
 			var nav = document.createElement('div');
 			nav.className = 'article-nav';
 			nav.innerHTML =
-				(prev ? '<a href="' + postUrl(prev) + '"><span>上一篇</span><strong>' + escapeHtml(prev.title) + '</strong></a>'
+				(prev ? '<a href="' + postUrl(prev) + '"><span>上一片</span><strong>' + escapeHtml(prev.title) + '</strong></a>'
 					: '<span class="is-empty"></span>') +
-				(next ? '<a class="next" href="' + postUrl(next) + '"><span>下一篇</span><strong>' + escapeHtml(next.title) + '</strong></a>'
+				(next ? '<a class="next" href="' + postUrl(next) + '"><span>下一片</span><strong>' + escapeHtml(next.title) + '</strong></a>'
 					: '<span class="is-empty"></span>');
 			host.appendChild(nav);
 		}
@@ -708,6 +800,8 @@
 	/* ---------------------------- 启动 ---------------------------- */
 
 	function init() {
+		initNavMenu();
+
 		var wants = document.getElementById('postList') ||
 			document.getElementById('articleBody') ||
 			document.getElementById('latestPosts');

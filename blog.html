@@ -36,6 +36,7 @@
                 <span></span><span></span><span></span>
             </button>
             <div class="navmenu-panel" id="navMenuPanel">
+                <button type="button" data-goto="posts"><i class="fa-solid fa-file-lines"></i>文章</button>
                 <button type="button" data-goto="series"><i class="fa-solid fa-layer-group"></i>专题</button>
                 <a href="#guestbook" data-goto="guestbook"><i class="fa-solid fa-comment-dots"></i>留言</a>
                 <button type="button" data-goto="admin"><i class="fa-solid fa-lock"></i>后台</button>
@@ -195,28 +196,10 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     /* ---------------- 菜单 ---------------- */
-    var menu = document.getElementById('navMenu');
-    var menuBtn = document.getElementById('navMenuBtn');
+    /* 开合（悬停缓冲 / 点击开关 / 点外面收起）都在 js/blog.js 的 initNavMenu 里 */
 
-    function closeMenu() {
-        menu.classList.remove('is-open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-    }
-
-    menuBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var open = menu.classList.toggle('is-open');
-        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    document.addEventListener('click', function (e) {
-        if (!menu.contains(e.target)) { closeMenu(); }
-    });
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeMenu(); closeLock(); }
-    });
-
-    menu.querySelectorAll('[data-goto]').forEach(function (el) {
-        el.addEventListener('click', function () { closeMenu(); });
+        if (e.key === 'Escape') { closeLock(); }
     });
 
     /* ---------------- 视图切换 ---------------- */
@@ -238,6 +221,7 @@ document.addEventListener('DOMContentLoaded', function () {
         history.replaceState(null, '', '#list');
     }
 
+    document.querySelector('[data-goto="posts"]').addEventListener('click', function () { showList(true); });
     document.querySelector('[data-goto="series"]').addEventListener('click', showSeries);
     document.getElementById('seriesBack').addEventListener('click', function () { showList(true); });
 
