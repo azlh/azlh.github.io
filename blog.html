@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var lockInput = document.getElementById('lockInput');
     var lockMsg = document.getElementById('lockMsg');
     var lockGo = document.getElementById('lockGo');
-    var ADMIN_PASS = 'azuo.123';
+    var ADMIN_PASS_HASH = 'c7afbad7d5725b090b1162b54dc27f7dfb96481cf01cfcb5e2526d4b882ab676';
 
     function openLock() {
         lock.classList.add('is-open');
@@ -288,19 +288,19 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-    /* 后台若改过密码（存在 localStorage 的 sha256 摘要），这里跟着校验 */
+    /* 只存摘要：默认口令的 SHA-256；后台改过密码则用 localStorage 里的摘要 */
     function adminPassOk(pw) {
         var saved = '';
         try { saved = localStorage.getItem('azlh_admin_pwhash') || ''; } catch (e) { saved = ''; }
-        if (!saved) { return Promise.resolve(pw === ADMIN_PASS); }
         if (saved.indexOf('plain:') === 0) { return Promise.resolve('plain:' + pw === saved); }
-        if (!(window.crypto && crypto.subtle && window.TextEncoder)) { return Promise.resolve(pw === ADMIN_PASS); }
+        var target = saved || ADMIN_PASS_HASH;
+        if (!(window.crypto && crypto.subtle && window.TextEncoder)) { return Promise.resolve(false); }
         return crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw)).then(function (buf) {
             var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
                 return ('0' + b.toString(16)).slice(-2);
             }).join('');
-            return hex === saved;
-        }).catch(function () { return pw === ADMIN_PASS; });
+            return hex === target;
+        }).catch(function () { return false; });
     }
     lockGo.addEventListener('click', tryEnter);
     lockInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { tryEnter(); } });

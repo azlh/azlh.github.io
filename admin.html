@@ -824,13 +824,13 @@ try { if (sessionStorage.getItem('azlh_admin_ok') === '1') { document.documentEl
     <div class="lock-card">
         <div class="lock-brand">AZLH<small>JOURNAL · ADMIN</small></div>
         <h1>请输入访问密码</h1>
-        <p>后台只对自己开放。默认密码 <b>azuo.123</b>，进入后点右上角「访问密码」可以改。</p>
+        <p>这里是私人后台，密码不对外公开。忘记密码时清掉本站的浏览器存储即可回到默认密码。</p>
         <form id="lockForm" autocomplete="off">
             <input type="password" id="lockPw" placeholder="访问密码" autocomplete="current-password" aria-label="访问密码">
             <button type="submit" id="lockBtn">进入后台</button>
         </form>
         <div class="lock-msg" id="lockMsg"></div>
-        <p class="lock-tip">密码只在这台设备的浏览器里核对（静态站没有服务器），不会上传；换设备或清缓存会回到默认密码。</p>
+        <p class="lock-tip">密码只在这台设备的浏览器里核对（静态站没有服务器），不会上传。</p>
     </div>
 </div>
 
@@ -1228,6 +1228,7 @@ try { if (sessionStorage.getItem('azlh_admin_ok') === '1') { document.documentEl
                     <div class="btn-row">
                         <button class="btn btn--ghost" id="btnSaveNotice">保存公告</button>
                         <button class="btn btn--local" id="btnLocalAll2"><i class="fa-solid fa-hard-drive"></i> 保存全部到本地</button>
+                        <button class="btn btn--violet" id="btnPushShop"><i class="fa-brands fa-github"></i> 推送 shop.json</button>
                         <button class="btn btn--ghost" id="btnExportShop"><i class="fa-solid fa-download"></i> 导出 shop.json</button>
                         <button class="btn btn--ghost" id="btnExportOrders"><i class="fa-solid fa-download"></i> 导出 orders.json</button>
                     </div>
@@ -1431,7 +1432,8 @@ document.addEventListener('DOMContentLoaded', function () {
     /* ---------------- 访问密码 ---------------- */
     var LS_PWHASH = 'azlh_admin_pwhash';
     var LS_OK = 'azlh_admin_ok';
-    var DEFAULT_PW = 'azuo.123';
+    /* 默认密码只存摘要，不在文件里留明文 */
+    var DEFAULT_PWHASH = 'c7afbad7d5725b090b1162b54dc27f7dfb96481cf01cfcb5e2526d4b882ab676';
 
     function toHex(buf) {
         return Array.prototype.map.call(new Uint8Array(buf), function (b) {
@@ -1439,22 +1441,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }).join('');
     }
     function hashPw(pw) {
-        var raw = String(pw);
-        if (window.crypto && crypto.subtle && window.TextEncoder) {
-            return crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))
-                .then(toHex)
-                .catch(function () { return 'plain:' + raw; });
-        }
-        return Promise.resolve('plain:' + raw);
+        if (!(window.crypto && crypto.subtle && window.TextEncoder)) { return Promise.resolve(''); }
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw)))
+            .then(toHex)
+            .catch(function () { return ''; });
     }
     function savedHash() {
         try { return localStorage.getItem(LS_PWHASH) || ''; } catch (e) { return ''; }
     }
+    /* 返回 true / false / 'nocrypto' */
     function pwMatches(pw) {
         var saved = savedHash();
-        if (!saved) { return Promise.resolve(String(pw) === DEFAULT_PW); }
         if (saved.indexOf('plain:') === 0) { return Promise.resolve('plain:' + pw === saved); }
-        return hashPw(pw).then(function (h) { return h === saved; });
+        var target = saved || DEFAULT_PWHASH;
+        return hashPw(pw).then(function (h) { return h ? h === target : 'nocrypto'; });
     }
     function unlockAdmin() {
         document.body.classList.remove('is-locked');
@@ -1478,11 +1478,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!pw) { $('lockMsg').textContent = '先输入密码。'; return; }
         $('lockMsg').textContent = '';
         $('lockBtn').disabled = true;
-        pwMatches(pw).then(function (ok) {
+        pwMatches(pw).then(function (res) {
             $('lockBtn').disabled = false;
-            if (ok) {
+            if (res === true) {
                 $('lockPw').value = '';
                 unlockAdmin();
+            } else if (res === 'nocrypto') {
+                $('lockMsg').textContent = '这个打开方式无法本地校验，请用 http(s) 地址打开后台。';
             } else {
                 $('lockMsg').textContent = '密码不对，再试一次。';
                 $('lockPw').select();
@@ -1519,8 +1521,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!cur) { return say(box, 'err', '先输当前的访问密码。'); }
         if (a.length < 6) { return say(box, 'err', '新密码至少 6 位。'); }
         if (a !== b) { return say(box, 'err', '两次输入的新密码不一致。'); }
-        pwMatches(cur).then(function (ok) {
-            if (!ok) { return say(box, 'err', '当前密码不对。'); }
+        pwMatches(cur).then(function (res) {
+            if (res !== true) {
+                return say(box, 'err', res === 'nocrypto' ? '这个打开方式无法本地校验，改不了密码。' : '当前密码不对。');
+            }
             return hashPw(a).then(function (h) {
                 try { localStorage.setItem(LS_PWHASH, h); } catch (e) {
                     return say(box, 'err', '这台浏览器不允许写本地存储，改不了密码。');
@@ -1535,9 +1539,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     $('pwReset').addEventListener('click', function () {
-        if (!confirm('把访问密码恢复成默认的 azuo.123？')) { return; }
+        if (!confirm('把访问密码恢复成默认密码？')) { return; }
         try { localStorage.removeItem(LS_PWHASH); } catch (e) {}
-        say($('pwMsg'), 'ok', '已恢复默认密码 azuo.123。');
+        say($('pwMsg'), 'ok', '已恢复默认密码。');
     });
     /* ---------------- 访问密码 end ---------------- */
 
@@ -3237,6 +3241,9 @@ document.addEventListener('DOMContentLoaded', function () {
     $('btnExportOrders2').addEventListener('click', function () { saveBlob(ordersText()); });
     $('btnPushOrders').addEventListener('click', function () {
         pushJson('data/orders.json', ordersText(), '订单状态库', 'oMsg2');
+    });
+    $('btnPushShop').addEventListener('click', function () {
+        pushJson('data/shop.json', shopText(), '商城商品库', 'sMsg');
     });
 
     /* ---------------- 初始化 ---------------- */
