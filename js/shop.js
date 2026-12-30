@@ -18,6 +18,9 @@
 	var MAIL_API = 'https://api.web3forms.com/submit';
 	var FREE_SHIP = 199;
 
+	/* 收款码：微信 / 支付宝（静态个人收款码，不含金额，需买家备注订单号） */
+	var PAY_QR = { wx: 'images/shop/wq.png', ali: 'images/shop/zq.png' };
+
 	var STATUS = {
 		pending: { txt: '待确认', cls: 'pending', step: 0 },
 		paid: { txt: '已付款', cls: 'paid', step: 1 },
@@ -382,7 +385,8 @@
 				return { id: l.p.id, title: l.p.title, price: l.p.price, qty: l.qty, type: l.p.type, cover: l.p.cover };
 			}),
 			amount: amount,
-			status: 'pending'
+			status: 'pending',
+			pay: null
 		};
 		localOrders.unshift(o);
 		saveLocalOrders();
@@ -745,7 +749,7 @@
 						'<div class="field"><textarea id="coNote" rows="3" placeholder="选填"></textarea></div></div>' +
 
 					'<div class="pay-hint"><i class="fa-solid fa-shield-halved"></i>' +
-						'<span>本站暂不接在线支付。提交订单后 24 小时内，我会用邮件回你<strong>订单确认与收款方式</strong>（微信 / 支付宝 / 对公转账选一种），确认后再付款。订单号会立刻生成，可随时查询。</span></div>' +
+						'<span>提交后会直接进入<strong>付款页</strong>：扫微信或支付宝收款码付，备注填订单号，再点「我已完成付款」。我收到回执、核对到账后即改为已付款并发货 / 发码。订单号立刻生成，可随时查询。</span></div>' +
 					'<div class="form-msg" id="coMsg"></div>' +
 				'</div>' +
 
@@ -765,21 +769,119 @@
 		'</div>';
 	}
 
+	/* ---------------- 视图：付款（扫码） ---------------- */
+	function payOrder(no) {
+		var key = String(no || '').toUpperCase();
+		var hit = localOrders.filter(function (x) { return String(x.no).toUpperCase() === key; })[0];
+		if (!hit && state.lastOrder && String(state.lastOrder.no).toUpperCase() === key) { hit = state.lastOrder; }
+		return hit || null;
+	}
+
+	function viewPay(no) {
+		var o = payOrder(no);
+		if (!o) {
+			return '<div class="container"><div class="empty" style="margin-top:40px">' +
+				'<i class="fa-solid fa-receipt"></i><h3>没找到这个订单</h3>' +
+				'<p>订单只保存在下单的那台设备上。凭订单号随时可以查询状态。</p>' +
+				'<a class="btn btn--ghost btn--sm" href="#/track">按订单号查询</a></div></div>';
+		}
+
+		var reported = !!(o.pay && o.pay.reported);
+		var num = String(Math.round(Number(o.amount) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+		var lines = (o.items || []).map(function (it) {
+			return '<div class="co-line"><span>' + esc(it.title) + '<em>' + (it.type === 'physical' ? '实物' : '数字') + ' · × ' + it.qty + '</em></span>' +
+				'<span>' + money(it.price * it.qty) + '</span></div>';
+		}).join('');
+
+		return '<div class="container">' +
+			'<div class="crumb"><a href="#/">首页</a><i class="fa-solid fa-chevron-right"></i><a href="#/shop">全部商品</a><i class="fa-solid fa-chevron-right"></i><span>付款</span></div>' +
+			'<div class="pay-wrap">' +
+				'<div class="pay-main">' +
+					'<div class="pay-head">' +
+						'<div class="eyebrow">Payment</div>' +
+						'<h2>扫一扫<em>付款</em></h2>' +
+						'<p>订单已登记。请在 <b>30 分钟</b>内扫码付款，付款时<strong>务必在备注 / 转账说明里填订单号</strong>，我才能对上账。</p>' +
+					'</div>' +
+
+					'<div class="pay-amount">' +
+						'<div>' +
+							'<span class="pay-amount-k">应付金额</span>' +
+							'<div class="pay-amount-v"><i>¥</i>' + num + '</div>' +
+						'</div>' +
+						'<button type="button" class="pay-copy" data-copy="' + esc(String(o.amount)) + '"><i class="fa-regular fa-copy"></i> 复制金额</button>' +
+					'</div>' +
+
+					'<div class="pay-card">' +
+						'<div class="pay-tabs">' +
+							'<button type="button" class="is-on" data-pay="wx"><i class="fa-brands fa-weixin"></i> 微信支付</button>' +
+							'<button type="button" data-pay="ali"><i class="fa-solid fa-wallet"></i> 支付宝</button>' +
+						'</div>' +
+						'<div class="pay-qr" data-qr-zoom>' +
+							'<img id="payQr" src="' + PAY_QR.wx + '" alt="微信收款码">' +
+							'<span class="pay-qr-tip" id="payQrTip">微信扫一扫 · 或长按图片保存后从相册识别</span>' +
+						'</div>' +
+						'<div class="pay-note-row">' +
+							'<span>付款备注</span>' +
+							'<b id="payNote">AZLH ' + esc(o.no) + '</b>' +
+							'<button type="button" class="pay-copy pay-copy--sm" data-copy="AZLH ' + esc(o.no) + '"><i class="fa-regular fa-copy"></i> 复制备注</button>' +
+						'</div>' +
+					'</div>' +
+
+					'<ol class="pay-flow">' +
+						'<li><em>1</em>扫码，输入金额 <b>' + money(o.amount) + '</b> 并付款</li>' +
+						'<li><em>2</em>转账备注填 <b>AZLH ' + esc(o.no) + '</b></li>' +
+						'<li><em>3</em>回来点下面的「我已完成付款」</li>' +
+					'</ol>' +
+
+					'<div class="pay-report">' +
+						'<h3>付完了？回来点一下</h3>' +
+						'<p>填一下付款账号后四位，或微信 / 支付宝的交易单号（选填，但强烈建议）。点提交后我会立刻收到一封<strong>付款回执邮件</strong>，核对到账就把订单改成「已付款」，数字商品发链接、实物发顺丰。</p>' +
+						'<div class="field"><label for="payRef">付款账号后四位 / 交易单号</label>' +
+							'<input type="text" id="payRef" placeholder="例如 8821 或 4200002xxxx" value="' + esc((o.pay && o.pay.ref) || '') + '"' + (reported ? ' disabled' : '') + '></div>' +
+						'<button type="button" class="btn btn--violet btn--block" id="payDone" data-pay-no="' + esc(o.no) + '"' + (reported ? ' disabled' : '') + '>' +
+							(reported ? '已提交付款回执 · 等我核对' : '我已完成付款') + '</button>' +
+						'<div class="form-msg" id="payMsg"></div>' +
+					'</div>' +
+				'</div>' +
+
+				'<aside class="pay-side">' +
+					'<div class="co-summary">' +
+						'<h3 style="margin:0 0 12px;font-family:var(--font-display);font-size:14px">订单 <em style="font-style:normal;color:var(--violet)">' + esc(o.no) + '</em></h3>' +
+						'<div class="co-line"><span>下单时间</span><span>' + esc(shortDate(o.date)) + '</span></div>' +
+						lines +
+						'<div class="co-total"><span>合计</span><b><i>¥</i>' + num + '</b></div>' +
+						'<a class="btn btn--ghost btn--block" href="#/track?no=' + encodeURIComponent(o.no) + '" style="margin-top:12px"><i class="fa-solid fa-magnifying-glass"></i> 查看订单状态</a>' +
+						'<p style="margin:12px 0 0;font-size:11px;line-height:1.75;color:var(--faint)">这是<strong>个人收款码</strong>，二维码本身不带金额，所以需要你手动输入金额并备注订单号——这样我才能确认这笔钱是哪一单。</p>' +
+					'</div>' +
+				'</aside>' +
+			'</div>' +
+		'</div>';
+	}
+
 	function viewOrderDone() {
 		var o = state.lastOrder;
+		if (!o) {
+			var no = parseHash().query.no;
+			if (no) { o = localOrders.filter(function (x) { return x.no === no; })[0]; }
+		}
 		if (!o) { return viewCheckout(); }
+		var paid = !!(o.pay && o.pay.reported);
 		return '<div class="container"><div class="auth-wrap">' +
 			'<div class="auth-card" style="text-align:center">' +
 				'<div class="avatar" style="margin:0 auto 16px;background:linear-gradient(135deg,#51dbc3,#9147ff)"><i class="fa-solid fa-check"></i></div>' +
-				'<h1>订单已提交</h1>' +
+				'<h1>' + (paid ? '已收到你的付款回执' : '订单已提交') + '</h1>' +
 				'<p class="sub">订单号 <b style="color:var(--ink);letter-spacing:.08em">' + esc(o.no) + '</b><br>' +
-					'把这串号码记下来。24 小时内会有邮件回你收款方式与确认信息。</p>' +
+					(paid
+						? '我已经收到回执，核对到账后会立刻把订单改成「已付款」，并行发货 / 发码。'
+						: '把这串号码记下来。还没付款的话，回到付款页扫码，备注里填订单号即可。') + '</p>' +
+				(paid && o.pay.ref ? '<p class="sub" style="margin-top:-6px">你填写的付款凭证：<b style="color:var(--ink)">' + esc(o.pay.ref) + '</b></p>' : '') +
 				'<div class="deliver-box" style="text-align:left">' +
 					'<b><i class="fa-solid fa-clock"></i> 接下来会发生</b>' +
-					'① 我收到订单通知（通常当天）→ ② 邮件回你收款方式 → ③ 付款后数字商品 24h 内发链接、实物 48h 内发出 → ④ 凭订单号随时查状态。' +
+					'① 你扫码付款并在备注填订单号 → ② 点「我已完成付款」，我收到回执邮件 → ③ 我核对到账（通常当天）→ ④ 改「已付款」，数字商品 24h 内发链接与激活码、实物 48h 内顺丰发出。' +
 				'</div>' +
 				'<div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center">' +
 					'<a class="btn btn--violet" href="#/track?no=' + encodeURIComponent(o.no) + '"><i class="fa-solid fa-magnifying-glass"></i>查看订单状态</a>' +
+					(paid ? '' : '<a class="btn btn--ghost" href="#/pay?no=' + encodeURIComponent(o.no) + '"><i class="fa-solid fa-qrcode"></i>回到付款页</a>') +
 					'<a class="btn btn--ghost" href="#/shop">继续逛</a>' +
 				'</div>' +
 			'</div>' +
@@ -825,6 +927,9 @@
 			extra += '<span>物流 <b>' + esc(remote.ship.carrier || '快递') + ' ' + esc(remote.ship.no) + '</b></span>';
 		}
 		if (remote && remote.note) { extra += '<span>备注 <b>' + esc(remote.note) + '</b></span>'; }
+		if (o.pay && o.pay.reported && !(remote && remote.status !== 'pending')) {
+			extra += '<span>付款回执 <b>已提交' + (o.pay.ref ? ' · ' + esc(o.pay.ref) : '') + '</b>，等店主核对</span>';
+		}
 		if (!remote) { extra += '<span>官方状态库还没有这条记录，等店主确认</span>'; }
 
 		var deliver = '';
@@ -842,6 +947,12 @@
 			}).join('') + '</div>';
 		}
 
+		var mine = localOrders.some(function (x) { return x.no === o.no; });
+		var acts = (mine && o.status === 'pending')
+			? '<div class="order-acts"><a class="btn btn--violet btn--sm" href="#/pay?no=' + encodeURIComponent(o.no) + '">' +
+				'<i class="fa-solid fa-qrcode"></i> 去付款 / 看收款码</a></div>'
+			: '';
+
 		return '<div class="order-card">' +
 			'<div class="order-top">' +
 				'<span class="order-no">' + esc(o.no) + '</span>' +
@@ -853,6 +964,7 @@
 			(steps || '') +
 			(extra ? '<div class="order-extra">' + extra + '</div>' : '') +
 			deliver +
+			acts +
 		'</div>';
 	}
 
@@ -941,11 +1053,13 @@
 		} else if (path.indexOf('/p/') === 0) {
 			state.view = 'product'; html = viewProduct(decodeURIComponent(path.slice(3)));
 		} else if (path === '/checkout') {
-			if (r.query.done === '1' && state.lastOrder) {
+			if (r.query.done === '1') {
 				state.view = 'done'; html = viewOrderDone();
 			} else {
 				state.view = 'checkout'; html = viewCheckout();
 			}
+		} else if (path === '/pay') {
+			state.view = 'pay'; html = viewPay(r.query.no);
 		} else if (path === '/account') {
 			state.view = 'account'; html = viewAccount();
 		} else if (path === '/track') {
@@ -1070,7 +1184,8 @@
 					date: base.date,
 					amount: base.amount,
 					items: base.items || (hit.remote && hit.remote.items) || [],
-					status: base.status || 'pending'
+					status: base.status || 'pending',
+					pay: base.pay || null
 				},
 				hit.remote
 			);
@@ -1085,6 +1200,25 @@
 			/* 通用跳转按钮 */
 			var goEl = t.closest('[data-go]');
 			if (goEl) { go(goEl.getAttribute('data-go')); return; }
+
+			/* 付款页：切换收款码 */
+			var payTab = t.closest('[data-pay]');
+			if (payTab) { switchQr(payTab.getAttribute('data-pay')); return; }
+
+			/* 付款页：放大收款码 */
+			if (t.closest('[data-qr-zoom]')) { zoomQr(); return; }
+			if (t.closest('#payZoom')) {
+				$('#payZoom').classList.remove('is-on');
+				return;
+			}
+
+			/* 付款页：复制金额 / 备注 */
+			var cp = t.closest('[data-copy]');
+			if (cp) { copyText(cp.getAttribute('data-copy')); return; }
+
+			/* 付款页：我已完成付款 */
+			var pd = t.closest('#payDone');
+			if (pd) { reportPaid(pd.getAttribute('data-pay-no')); return; }
 
 			/* 加入购物车 */
 			var add = t.closest('[data-add]');
@@ -1218,7 +1352,11 @@
 		});
 
 		document.addEventListener('keydown', function (e) {
-			if (e.key === 'Escape') { closeDrawer(); }
+			if (e.key === 'Escape') {
+				closeDrawer();
+				var z = $('#payZoom');
+				if (z) { z.classList.remove('is-on'); }
+			}
 			if (e.key === 'Enter' && e.target.id === 'trackNo') { doTrack(e.target.value); }
 		});
 
@@ -1264,12 +1402,122 @@
 			box.className = 'form-msg is-on ok';
 			box.textContent = '订单已提交：' + o.no;
 			toast('订单已提交');
-			setTimeout(function () { go('#/checkout?done=1'); }, 420);
+			setTimeout(function () { go('#/pay?no=' + encodeURIComponent(o.no)); }, 420);
 			paintDrawer();
 			paintCartBadge();
 		} catch (err) {
 			fail(err.message || '提交失败，再试一次。');
 		}
+	}
+
+	/* ---------------- 付款页交互 ---------------- */
+	function copyText(text) {
+		var t = String(text == null ? '' : text);
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(t).then(
+				function () { toast('已复制：' + t); },
+				function () { toast('复制失败，手动选一下'); }
+			);
+			return;
+		}
+		var ta = document.createElement('textarea');
+		ta.value = t;
+		ta.style.position = 'fixed';
+		ta.style.opacity = '0';
+		document.body.appendChild(ta);
+		ta.select();
+		try { document.execCommand('copy'); toast('已复制：' + t); }
+		catch (e) { toast('复制失败，手动选一下'); }
+		document.body.removeChild(ta);
+	}
+
+	function switchQr(kind) {
+		var img = $('#payQr');
+		if (!img) { return; }
+		var src = PAY_QR[kind] || PAY_QR.wx;
+		img.src = src;
+		img.alt = (kind === 'ali' ? '支付宝' : '微信') + '收款码';
+		var tip = $('#payQrTip');
+		if (tip) { tip.textContent = (kind === 'ali' ? '支付宝扫一扫' : '微信扫一扫') + ' · 或长按图片保存后从相册识别'; }
+		$$('[data-pay]').forEach(function (b) {
+			b.classList.toggle('is-on', b.getAttribute('data-pay') === kind);
+		});
+		switchQr.kind = kind;
+	}
+
+	function zoomQr() {
+		var img = $('#payQr');
+		var box = $('#payZoom');
+		if (!img || !box) { return; }
+		var big = box.querySelector('img');
+		if (big) {
+			big.src = img.src;
+			big.alt = img.alt;
+		}
+		box.classList.add('is-on');
+	}
+
+	function reportPaid(no) {
+		var box = $('#payMsg');
+		var btn = $('#payDone');
+		var o = payOrder(no);
+		if (!box || !o) { return; }
+		if (o.pay && o.pay.reported) { return; }
+
+		var ref = ($('#payRef') ? $('#payRef').value.trim() : '');
+		box.className = 'form-msg is-on info';
+		box.textContent = '正在提交回执…';
+		if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+
+		o.pay = { reported: true, ref: ref, at: new Date().toISOString() };
+		var idx = -1;
+		for (var i = 0; i < localOrders.length; i++) {
+			if (localOrders[i].no === o.no) { idx = i; break; }
+		}
+		if (idx < 0) { localOrders.unshift(o); } else { localOrders[idx] = o; }
+		saveLocalOrders();
+
+		var lines = (o.items || []).map(function (it) {
+			return it.title + ' × ' + it.qty + ' = ' + money(it.price * it.qty);
+		}).join('\n');
+
+		fetch(MAIL_API, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+			body: JSON.stringify({
+				access_key: MAIL_KEY,
+				subject: '【付款回执】' + o.no + ' · ' + money(o.amount),
+				from_name: 'AZLH Shop',
+				name: o.name,
+				email: o.email,
+				message: [
+					'订单号：' + o.no,
+					'下单时间：' + o.date,
+					'应付金额：' + money(o.amount),
+					'称呼：' + o.name,
+					'邮箱：' + o.email,
+					'',
+					'买家已声明付款完成，请核对到账。',
+					'付款凭证（后四位 / 交易单号）：' + (ref || '（买家未填）'),
+					'声明时间：' + new Date().toLocaleString('zh-CN'),
+					'',
+					'商品：',
+					lines,
+					'',
+					'下一步：核对账单 → 后台把订单状态改成「已付款」→ 填交付内容 / 物流单号。'
+				].join('\n'),
+				botcheck: ''
+			})
+		}).then(function (r) { return r.json(); }).catch(function () { return null; }).then(function (res) {
+			var okMail = !!(res && res.success);
+			box.className = 'form-msg is-on ok';
+			box.textContent = okMail
+				? '回执已发出。我核对到账后会改成「已付款」。'
+				: '回执已记录在本机，但邮件没发出去（网络问题）。请把订单号 ' + o.no + ' 发我微信 / 邮箱。';
+			toast('已提交付款回执');
+			if (btn) { btn.textContent = '已提交付款回执 · 等我核对'; }
+			setTimeout(function () { go('#/checkout?done=1&no=' + encodeURIComponent(o.no)); }, 900);
+		});
 	}
 
 	/* ---------------- 留言 ---------------- */

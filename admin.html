@@ -1108,6 +1108,25 @@ input:focus, select:focus, textarea:focus{
 <!-- ==================== 商城订单 ==================== -->
 <main class="adm-wrap" id="viewOrders" hidden>
     <div class="container">
+        <div class="panel" style="margin-bottom:18px">
+            <div class="panel-head">
+                <h2><i class="fa-solid fa-envelope"></i> 从回执邮件自动填单</h2>
+                <span>把邮箱里收到的整封邮件粘进来</span>
+            </div>
+            <p class="two-col-note">支持「【付款回执】」和「【新订单】」两种邮件。会自动填好：订单号、下单日期、买家称呼、邮箱、商品明细、金额。
+                订单状态、物流、交付内容、给买家的备注，仍由你自己填。</p>
+            <div class="field">
+                <label for="mailPaste">邮件全文</label>
+                <textarea id="mailPaste" rows="6" placeholder="Hello,&#10;A new form has been submitted on your website...&#10;订单号：A261230-XXXX&#10;..."></textarea>
+            </div>
+            <div class="btn-row">
+                <button class="btn" id="btnParseMail" type="button"><i class="fa-solid fa-check"></i> 读取并填写</button>
+                <button class="btn btn--ghost" id="btnCopyParsed" type="button"><i class="fa-solid fa-file"></i> 复制整理结果</button>
+                <button class="btn btn--ghost" id="btnClearPaste" type="button"><i class="fa-solid fa-xmark"></i> 清空</button>
+            </div>
+            <div class="msg" id="pasteMsg"></div>
+        </div>
+
         <div class="adm-grid">
 
             <div>
@@ -2588,6 +2607,158 @@ document.addEventListener('DOMContentLoaded', function () {
         $('oTitle2').textContent = '订单 ' + f.no;
     }
 
+    /* ---------- 从回执邮件自动填单 ---------- */
+    function parseReceipt(raw) {
+        var t = String(raw || '').replace(/\r\n?/g, '\n');
+        function grab(re) {
+            var m = t.match(re);
+            return m ? trimStr(m[1]) : '';
+        }
+        var p = { no: '', date: '', name: '', email: '', amount: 0, items: [], payRef: '', at: '', placed: '' };
+
+        p.no = grab(/订单号[：:]\s*([A-Za-z0-9\-_]+)/);
+        p.name = grab(/称呼[：:]\s*([^\n]+)/);
+        p.email = grab(/邮箱[：:]\s*([^\s]+@[^\s]+)/);
+        p.at = grab(/声明时间[：:]\s*([^\n]+)/);
+        p.placed = grab(/下单时间[：:]\s*([^\n]+)/);
+        p.payRef = grab(/付款凭证[^\n：:]*[：:]\s*([^\n]+)/);
+
+        var amt = grab(/应付金额[：:]\s*[¥¥]?\s*([\d,]+(?:\.\d+)?)/) ||
+                  grab(/合计[：:]\s*[¥¥]?\s*([\d,]+(?:\.\d+)?)/);
+        p.amount = parseFloat(String(amt).replace(/,/g, '')) || 0;
+
+        /* 日期：优先「下单时间」，没有就用「声明时间」里的日期 */
+        var dm = String(p.placed || p.at).match(/(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);
+        if (dm) {
+            var mm = dm[2].length < 2 ? '0' + dm[2] : dm[2];
+            var dd = dm[3].length < 2 ? '0' + dm[3] : dm[3];
+            p.date = dm[1] + '-' + mm + '-' + dd;
+        }
+
+        /* 商品明细：形如「品牌手册 · VI 落地全套 × 1 = ¥268」 */
+        var seg = t;
+        var mi = t.indexOf('商品：');
+        if (mi < 0) { mi = t.search(/商品[：:]/); }
+        if (mi > -1) { seg = t.slice(mi + 3); }
+        seg.split('\n').forEach(function (line) {
+            var m = line.match(/^\s*(.+?)\s*[×xX*]\s*(\d+)\s*=\s*[¥¥]?\s*([\d,]+(?:\.\d+)?)\s*$/);
+            if (!m) { return; }
+            var qty = parseInt(m[2], 10) || 1;
+            var sum = parseFloat(m[3].replace(/,/g, '')) || 0;
+            p.items.push({
+                title: trimStr(m[1]),
+                price: Math.round((sum / qty) * 100) / 100,
+                qty: qty,
+                sum: sum
+            });
+        });
+
+        /* web3forms 表头兜底：Name / Email 各占一行，值在下一行 */
+        if (!p.name) { p.name = grab(/\nName\s*\n\s*([^\n]+)/); }
+        if (!p.email) { p.email = grab(/\nEmail\s*\n\s*([^\s]+@[^\s]+)/); }
+
+        return p;
+    }
+
+    function applyReceipt() {
+        var msg = $('pasteMsg');
+        var raw = $('mailPaste').value;
+        if (!trimStr(raw)) { say(msg, 'err', '先把整封邮件粘进来。'); return; }
+
+        var p = parseReceipt(raw);
+        if (!p.no) {
+            say(msg, 'err', '没找到订单号。请确认粘的是完整邮件正文（要有「订单号：A2612xx-XXXX」这一行）。');
+            return;
+        }
+
+        var exist = null;
+        for (var i = 0; i < ordersData.orders.length; i++) {
+            if (String(ordersData.orders[i].no).toUpperCase() === p.no.toUpperCase()) {
+                exist = ordersData.orders[i];
+                break;
+            }
+        }
+
+        /* 已有订单会连带保留状态 / 物流 / 交付内容 / 备注；新订单则清出空表单 */
+        fillOrder(exist || null);
+        if (!exist) { $('oNo').readOnly = false; }
+
+        $('oNo').value = p.no;
+        if (p.date) { $('oDate').value = p.date; }
+        if (p.name) { $('oName').value = p.name; }
+        if (p.email) { $('oMail').value = p.email; }
+        if (p.items.length) {
+            $('oItems').value = p.items.map(function (it) {
+                return it.title + ' | ' + it.price + ' | ' + it.qty;
+            }).join('\n');
+        }
+        if (p.amount) { $('oAmount').value = p.amount; }
+
+        var bits = [exist ? '已载入 ' + p.no : '新建 ' + p.no];
+        if (p.name) { bits.push(p.name); }
+        if (p.items.length) { bits.push(p.items.length + ' 项'); }
+        if (p.amount) { bits.push('¥' + p.amount); }
+        if (p.payRef) { bits.push('凭证 ' + p.payRef); }
+        say(msg, 'ok', bits.join(' · ') + '。状态、物流、交付内容、备注请自己填，再点「保存订单」。');
+
+        $('oTitle2').textContent = (exist ? '订单 ' : '新订单 ') + p.no;
+        $('oHint').textContent = p.payRef ? ('邮件凭证：' + p.payRef) : '已从邮件填入';
+        renderOrderList();
+    }
+
+    function copyParsed() {
+        var msg = $('pasteMsg');
+        var p = parseReceipt($('mailPaste').value);
+        if (!p.no) { say(msg, 'err', '还没读到订单号，先把邮件粘进去。'); return; }
+
+        var lines = ['订单号：' + p.no];
+        if (p.date) { lines.push('下单日期：' + p.date); }
+        if (p.name) { lines.push('称呼：' + p.name); }
+        if (p.email) { lines.push('邮箱：' + p.email); }
+        lines.push('');
+        lines.push('商品：');
+        if (p.items.length) {
+            p.items.forEach(function (it) {
+                lines.push(it.title + ' × ' + it.qty + ' = ¥' + (it.sum != null ? it.sum : it.price * it.qty));
+            });
+        } else {
+            lines.push('（邮件里没读到商品行）');
+        }
+        if (p.amount) { lines.push('合计：¥' + p.amount); }
+        if (p.payRef) { lines.push('付款凭证：' + p.payRef); }
+
+        var text = lines.join('\n');
+        var done = false;
+        function fallbackCopy() {
+            if (done) { return; }
+            done = true;
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) {
+                say(msg, 'ok', '已复制整理结果（' + p.no + '）。');
+            } else {
+                say(msg, 'info', '浏览器拦了直接复制，整理结果在下面，手动选一下：<br><br>' +
+                    esc(text).replace(/\n/g, '<br>'));
+            }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+                if (done) { return; }
+                done = true;
+                say(msg, 'ok', '已复制整理结果（' + p.no + '）。');
+            }, fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
+    }
+
     function newOrder() {
         fillOrder(null);
         $('oNo').value = genOrderNo();
@@ -2771,6 +2942,12 @@ document.addEventListener('DOMContentLoaded', function () {
     $('oSearch').addEventListener('input', renderOrderList);
 
     $('btnNewOrder').addEventListener('click', newOrder);
+    $('btnParseMail').addEventListener('click', applyReceipt);
+    $('btnCopyParsed').addEventListener('click', copyParsed);
+    $('btnClearPaste').addEventListener('click', function () {
+        $('mailPaste').value = '';
+        clearMsg($('pasteMsg'));
+    });
     $('btnSaveOrder').addEventListener('click', saveOrder);
     $('btnDelOrder').addEventListener('click', delOrder);
     $('btnCopyOrder').addEventListener('click', copyOrderLink);

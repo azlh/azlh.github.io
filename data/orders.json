@@ -1,6 +1,26 @@
 {
-  "site": "azlh",
-  "updated": "2026-12-29",
-  "note": "订单状态库：只放订单号、脱敏后的称呼、金额、状态、物流与交付信息。买家凭完整订单号在 Shop.html 的「订单查询」里查看。由 admin.html 的商城后台维护。",
-  "orders": []
+  "orders": [
+    {
+      "no": "A261230-TEST",
+      "date": "2026-12-30",
+      "name": "阿左测试",
+      "email": "lhcarl@live.com",
+      "items": [
+        {
+          "title": "品牌手册 · VI 落地全套",
+          "price": 268,
+          "qty": 1
+        }
+      ],
+      "amount": 268,
+      "status": "paid",
+      "ship": null,
+      "deliver": {
+        "kind": "url",
+        "url": "file:///C:/Users/admin/Documents/GitHub/azlh.github.io/admin.html#orders"
+      },
+      "note": ""
+    }
+  ],
+  "updated": "2026-12-30"
 }
