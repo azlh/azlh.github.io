@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AZLH · 设计小店</title>
+<meta name="description" content="李华（阿左）的设计小店：品牌 VI 手册、包装刀版、电商主图详情模板、AI  工作流、摄影预设与独立站模板，以及少量自留的设计周边。数字商品 24 小时内邮件交付，实物顺丰发出。">
+
+<!-- 字体/图标走 vendor-core（build.ps1 生成）；外壳与 token 复用 blog.css；商城样式单列 -->
+<link href="css/vendor-core.css" rel="stylesheet">
+<link href="css/blog.css" rel="stylesheet">
+<link href="css/shop.css" rel="stylesheet">
+
+<link rel="shortcut icon" href="images/favicon.png" type="image/x-icon">
+<link rel="icon" href="images/favicon.png" type="image/x-icon">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f1ea">
+<script>document.documentElement.className += ' js';</script>
+</head>
+
+<body class="jpage">
+
+<div class="jshell">
+<div class="jcard">
+
+<!-- ======================= 顶栏 ======================= -->
+<header class="shop-top">
+    <div class="container shop-top-inner">
+        <a href="#/" class="shop-brand">
+            <img src="images/logo.png" alt="AZLH">
+            <span><b>AZLH</b><small>Shop</small></span>
+        </a>
+
+        <nav class="shop-nav">
+            <a href="#/" data-nav="home">首页</a>
+            <a href="#/shop" data-nav="shop">全部商品</a>
+            <a href="#/shop?cat=brand">品牌与 VI</a>
+            <a href="#/shop?cat=digital">模板与工具</a>
+            <a href="#/shop?cat=object">实物周边</a>
+        </nav>
+
+        <div class="shop-tools">
+            <a class="tool-btn" href="#/track" data-nav="track" title="订单查询" aria-label="订单查询">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </a>
+            <a class="tool-btn" href="#/account" data-nav="account" title="我的账户" aria-label="我的账户">
+                <i class="fa-solid fa-user"></i>
+            </a>
+            <button type="button" class="tool-btn" id="cartOpen" title="购物车" aria-label="购物车">
+                <i class="fa-solid fa-bag-shopping"></i>
+                <span class="tool-badge js-cart-count">0</span>
+            </button>
+            <button type="button" class="tool-btn shop-burger" id="mNavBtn" aria-label="菜单" aria-haspopup="true">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="shop-mnav" id="mNavPanel">
+        <a href="#/">首页</a>
+        <a href="#/shop">全部商品</a>
+        <a href="#/shop?cat=brand">品牌与 VI</a>
+        <a href="#/shop?cat=product">产品与包装</a>
+        <a href="#/shop?cat=digital">模板与工具</a>
+        <a href="#/shop?cat=object">实物周边</a>
+        <a href="#/account">我的账户</a>
+        <a href="#/track">订单查询</a>
+        <a href="#/support">服务与留言</a>
+    </div>
+</header>
+
+<!-- ======================= 视图区（JS 渲染） ======================= -->
+<main class="shop-main" id="viewRoot">
+    <div class="loading-line">正在装载商品</div>
+</main>
+
+<!-- ======================= 页脚 ======================= -->
+<footer class="shop-foot">
+    <div class="container">
+        <div class="shop-foot-grid">
+            <div class="shop-foot-brand">
+                <span class="shop-brand">
+                    <img src="images/logo.png" alt="AZLH">
+                    <span><b>AZLH</b><small>Shop</small></span>
+                </span>
+                <p>一个设计师的小店。卖的是能直接落地的东西：手册、刀版、版式、预设，以及少量自己留下的实物。</p>
+            </div>
+            <div>
+                <h4>商品</h4>
+                <ul>
+                    <li><a href="#/shop?cat=brand">品牌与 VI</a></li>
+                    <li><a href="#/shop?cat=product">产品与包装</a></li>
+                    <li><a href="#/shop?cat=digital">模板与工具</a></li>
+                    <li><a href="#/shop?cat=object">实物周边</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>站点</h4>
+                <ul>
+                    <li><a href="index.html">个人主页</a></li>
+                    <li><a href="Resume.html">简历</a></li>
+                    <li><a href="blog.html">随写</a></li>
+                    <li><a href="https://github.com/azlh/" target="_blank" rel="noopener">GitHub</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>服务</h4>
+                <ul>
+                    <li><a href="#/track">订单查询</a></li>
+                    <li><a href="#/account">我的账户</a></li>
+                    <li><a href="#/support">服务与留言</a></li>
+                    <li><a href="mailto:lhcarl@live.com">lhcarl@live.com</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="shop-foot-bottom">
+            <span>© 2026 李华（阿左） · AZLH Shop</span>
+            <span>数字商品 24h 邮件交付 · 实物顺丰 · 下单后人工确认收款</span>
+        </div>
+    </div>
+</footer>
+
+</div>
+</div>
+
+<!-- ======================= 购物车抽屉 ======================= -->
+<div class="drawer-mask" id="cartMask"></div>
+
+<aside class="drawer" id="cartDrawer" aria-label="购物车">
+    <div class="drawer-head">
+        <div>
+            <h3>购物车</h3>
+            <span id="cartCountTxt">空</span>
+        </div>
+        <button type="button" class="tool-btn" id="cartClose" aria-label="关闭购物车">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <div class="drawer-body" id="cartBody"></div>
+
+    <div class="drawer-foot" id="cartFoot">
+        <div style="font-size:11.5px;line-height:1.7;color:var(--faint);margin-bottom:12px" id="cartShip"></div>
+        <div class="drawer-total">
+            <span>合计（不含运费）</span>
+            <b id="cartSum"><i>¥</i>0</b>
+        </div>
+        <button type="button" class="btn btn--violet btn--block" data-cart-go>
+            去结算 <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</aside>
+
+<div class="pay-zoom" id="payZoom" title="点击关闭">
+    <img alt="收款码">
+    <span class="pay-zoom-tip">点击任意处关闭</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/shop.js" defer></script>
+</body>
+</html>
