@@ -1,6 +1,31 @@
 {
-  "products": [],
-  "categories": [],
+  "products": [
+    {
+      "id": "vi-web",
+      "title": "网页搭建",
+      "cat": "brand",
+      "type": "digital",
+      "price": 0,
+      "priceOld": 0,
+      "stock": null,
+      "sales": 0,
+      "cover": "images\\shop\\brand-site.jpg",
+      "gallery": [],
+      "summary": "个人网页, 个人博客, 商城·独立站",
+      "tags": [],
+      "deliveryNote": "",
+      "specs": [],
+      "featured": false,
+      "status": "on",
+      "body": ""
+    }
+  ],
+  "categories": [
+    {
+      "id": "brand",
+      "name": "品牌和VI"
+    }
+  ],
   "notice": "",
   "currency": "¥",
   "updated": "2026-12-30"

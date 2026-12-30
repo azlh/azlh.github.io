@@ -273,16 +273,34 @@ document.addEventListener('DOMContentLoaded', function () {
     lock.addEventListener('click', function (e) { if (e.target === lock) { closeLock(); } });
 
     function tryEnter() {
-        if (lockInput.value.trim() === ADMIN_PASS) {
-            lockMsg.className = 'lock-msg ok';
-            lockMsg.textContent = '口令正确，正在进入…';
-            sessionStorage.setItem('azlh_admin_ok', '1');
-            setTimeout(function () { location.href = 'admin.html'; }, 380);
-        } else {
-            lockMsg.className = 'lock-msg err';
-            lockMsg.textContent = '口令不对。';
-            lockInput.select();
-        }
+        var pw = lockInput.value.trim();
+        if (!pw) { return; }
+        adminPassOk(pw).then(function (ok) {
+            if (ok) {
+                lockMsg.className = 'lock-msg ok';
+                lockMsg.textContent = '口令正确，正在进入…';
+                try { sessionStorage.setItem('azlh_admin_ok', '1'); } catch (e) {}
+                setTimeout(function () { location.href = 'admin.html'; }, 380);
+            } else {
+                lockMsg.className = 'lock-msg err';
+                lockMsg.textContent = '口令不对。';
+                lockInput.select();
+            }
+        });
+    }
+    /* 后台若改过密码（存在 localStorage 的 sha256 摘要），这里跟着校验 */
+    function adminPassOk(pw) {
+        var saved = '';
+        try { saved = localStorage.getItem('azlh_admin_pwhash') || ''; } catch (e) { saved = ''; }
+        if (!saved) { return Promise.resolve(pw === ADMIN_PASS); }
+        if (saved.indexOf('plain:') === 0) { return Promise.resolve('plain:' + pw === saved); }
+        if (!(window.crypto && crypto.subtle && window.TextEncoder)) { return Promise.resolve(pw === ADMIN_PASS); }
+        return crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw)).then(function (buf) {
+            var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) {
+                return ('0' + b.toString(16)).slice(-2);
+            }).join('');
+            return hex === saved;
+        }).catch(function () { return pw === ADMIN_PASS; });
     }
     lockGo.addEventListener('click', tryEnter);
     lockInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { tryEnter(); } });
